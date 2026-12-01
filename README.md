@@ -38,7 +38,7 @@ Accepted overrides: `low`, `medium`, `high`, `xhigh`, `max` (subject to selected
 
 ## Refresh recovery and signatures
 
-The participant enters their own name, optional title or affiliation, and closing independently of the AI-generated email body. The app requires a name and affirmative review before enabling copy or mailto; this is self-attestation, not identity verification. Approval resets after refresh or editing. Browser autosave is tab- and origin-specific; it does not synchronize between devices or domains. Test by refreshing mid-interview, with an unsent answer, and on the review screen. Check that Clear interview removes the session, failed requests preserve unsent text, and the invitation code is not persisted. If refreshed during an AI request, the last completed step is restored and the request may need retrying.
+The participant enters their preferred name (including a playa name or chosen name), optional title or affiliation, and closing independently of the AI-generated email body. No legal name is required. The app requires a name and affirmative review before enabling copy or mailto; this is self-attestation, not identity verification. Approval resets after refresh or editing. Browser autosave is tab- and origin-specific; it does not synchronize between devices or domains. Test by refreshing mid-interview, with an unsent answer, and on the review screen. Check that Clear interview removes the session, failed requests preserve unsent text, and the invitation code is not persisted. If refreshed during an AI request, the last completed step is restored and the request may need retrying.
 
 ## Optional private contact requests
 
