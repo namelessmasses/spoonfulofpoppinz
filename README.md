@@ -12,7 +12,7 @@ Participants talk with an AI interviewer, review an evidence-based draft, edit i
 - **Build:** Static HTML/CSS/JavaScript plus native Vercel Node.js functions. The AWS SES and Vercel OIDC SDK dependencies are declared in `package.json`; there is no application build step. See `vercel.json`.
 - **AI:** OpenAI Responses API, called directly from `api/interview.mjs`. The current Vercel model settings are `gpt-6.2-sol` for both interview and synthesis.
 - **Invitation registry and quotas:** Upstash Redis via the Vercel integration.
-- **Email:** The offline-discussion backend now uses Amazon SES via Vercel OIDC. Production deployment and end-to-end delivery verification are required.
+- **Email:** The offline-discussion backend now uses Amazon SES via Vercel OIDC. The production deployment is READY; end-to-end email delivery verification is pending.
 - **Hosting decision:** Keep the application on Vercel for now. CloudFront/S3/Lambda was considered but is not the current deployment plan. The existing CloudFront distribution in the AWS account is for a separate API Gateway URL-shortener and must not be repurposed for this application.
 
 ## Deploy and configure Vercel
@@ -127,7 +127,7 @@ The stack parameters are:
 - `ContactFromAddress`: defaults to `contact-request@spoonfulofpoppinz.com`.
 - `ContactRecipientEmail`: operator's private receiving address; marked `NoEcho` in CloudFormation.
 
-Deploy with the `CAPABILITY_NAMED_IAM` capability. After stack creation, use its `VercelSesRoleArn` output and configure the production Vercel variables `AWS_ROLE_ARN`, `AWS_REGION=us-west-2`, `CONTACT_FROM_EMAIL` and `CONTACT_TO_EMAIL`. The four variables have been configured in production and the application has been updated to obtain temporary credentials through Vercel OIDC and call SES. See [the CloudFormation deployment guide](infrastructure/cloudformation/README.md).
+Deploy with the `CAPABILITY_NAMED_IAM` capability. After stack creation, use its `VercelSesRoleArn` output and configure the production Vercel variables `AWS_ROLE_ARN`, `AWS_REGION=us-west-2`, `CONTACT_FROM_EMAIL` and `CONTACT_TO_EMAIL`. The four variables have been configured in production. The production deployment containing the SES/OIDC implementation is READY. End-to-end OIDC exchange and email delivery still need a real form submission test. See [the CloudFormation deployment guide](infrastructure/cloudformation/README.md).
 
 Do not create long-lived AWS access keys for this integration. The deployed stack and sender/recipient restrictions have been reviewed; verify email delivery before launch.
 
