@@ -14,9 +14,9 @@ Parameters:
 
   SenderAddress:
     Type: String
-    Default: notifications@ngarimu.com
+    Default: notifications@spoonfulofpoppinz.com
     AllowedPattern: '^[^@]+@ngarimu\.com$'
-    Description: Must be an address under the verified ngarimu.com SES identity.
+    Description: Must be an address under the verified spoonfulofpoppinz.com SES identity.
 
 Resources:
   VercelTeamOidcProvider:
