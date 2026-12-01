@@ -6,6 +6,7 @@
 <style>
 *{box-sizing:border-box}html{color-scheme:light}body{margin:0;background:#f7f2e9;color:#302e29;font:16px/1.6 system-ui,sans-serif}main{max-width:760px;margin:auto;padding:24px 20px 48px}header{display:flex;align-items:center;gap:12px;border-bottom:1px solid #d7cbb6;padding-bottom:14px}header span{font:italic 22px Georgia,serif}.eyebrow{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#74634e}h1,h2{font-family:Georgia,serif;font-weight:normal;line-height:1.15}h1{font-size:clamp(39px,8vw,64px);margin:24px 0 16px}h2{font-size:29px}p{margin:12px 0}button,input,textarea{font:inherit}button{background:#404d41;color:#fff;border:1px solid #404d41;border-radius:8px;padding:10px 16px;cursor:pointer}button.secondary{background:transparent;color:#404d41;border-color:#a99a82}button:disabled{opacity:.5;cursor:not-allowed}input:not([type=checkbox]),textarea{width:100%;border:1px solid #baa990;background:#fffdf8;border-radius:8px;padding:12px;color:inherit}textarea{resize:vertical}input:focus,textarea:focus,button:focus-visible{outline:3px solid #8c9b80;outline-offset:2px}.actions{display:flex;flex-wrap:wrap;gap:9px;margin:14px 0}.muted{font-size:13px;color:#665d50}.consent{display:flex;gap:10px;align-items:flex-start;margin:16px 0}.consent input{margin-top:6px}#log{display:grid;gap:14px;margin:22px 0}.bubble{padding:16px 18px;border:1px solid #ded4c4;border-radius:12px;background:#fffdf8;white-space:pre-wrap;overflow-wrap:anywhere}.bubble.user{background:#e8e4d9;margin-left:10%;border-color:#d6ccba}.bubble.assistant{margin-right:8%}.role{font-size:11px;letter-spacing:1px;text-transform:uppercase;color:#6c6050;margin-bottom:4px}.status{min-height:25px;color:#6d5036;font-size:14px}footer{border-top:1px solid #d7cbb6;margin-top:30px;padding-top:16px}footer button{font-size:13px}[hidden]{display:none!important}#email{line-height:1.65;min-height:350px}label{font-weight:500}a{color:inherit}
 .contact-form{margin-top:14px;padding:16px;border:1px solid #d7cbb6;border-radius:8px;background:#f7f2e9}.contact-form>label:not(.consent){display:block;margin-top:12px}.contact-auth{border-top:1px solid #d7cbb6;margin-top:18px;padding-top:14px}.contact-auth p{margin:4px 0 8px}.interview-start{margin:36px 0 0;padding:22px;border:1px solid #879482;border-top:4px solid #404d41;border-radius:12px;background:#fffdf8}.interview-start h2{margin:8px 0 12px}.interview-start>.eyebrow{margin:0}.interview-start #start{width:100%}@media(max-width:480px){.contact-form,.interview-start{padding:14px}}
+.journey{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:22px 0}.journey>div{border-top:2px solid #879482;padding:12px 4px 0}.journey span{font-size:11px;letter-spacing:1px;color:#74634e;display:block}.journey strong{display:block;margin:4px 0;color:#404d41}.journey small{display:block;line-height:1.45;color:#665d50}.interview-start{margin:24px 0 28px}#privacy,#privacy-contact{scroll-margin-top:18px}@media(max-width:480px){.journey{gap:8px}.journey strong{font-size:14px}.journey small{font-size:12px}}
 </style></head>
 <body><main>
 <header><svg width="42" height="40" viewBox="0 0 60 55" aria-hidden="true"><path d="M4 28Q12 2 30 2Q48 2 56 28Q46 20 39 28Q30 20 21 28Q14 20 4 28Z" fill="#404d41"/><path d="M30 27V45Q30 53 37 51Q43 50 43 44" stroke="#404d41" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg><span>A Spoonful of Poppinz</span></header>
@@ -14,7 +15,12 @@
 <h1>Every friendship<br>has a story.</h1>
 <p>You know Nathan Altman, aka Mary A. Poppins, in a way no job application could capture. Share your experiences with an AI interviewer, and turn them into your own letter of support for his candidacy for Board Member &amp; CEO of Burning Man Project.</p>
 <p>There's nothing to prepare. Type naturally or use your phone's keyboard microphone to dictate. You can skip questions, stop whenever you like, and edit the letter before sending.</p>
-<section aria-labelledby="privacy-heading" style="margin:24px 0;padding:18px 20px;border:1px solid #d7cbb6;border-radius:12px;background:#fffdf8">
+<div class="journey" aria-label="How the interview works"><div><span>01</span><strong>Tell your story</strong><small>Chat with an interviewer that listens and follows up.</small></div><div><span>02</span><strong>Make it yours</strong><small>Review and refine a letter drawn from your experiences.</small></div><div><span>03</span><strong>Send if you choose</strong><small>Sign it yourself and send from your own email.</small></div></div>
+<section class="interview-start" aria-labelledby="interview-start-heading"><p class="eyebrow">Ready to share your story?</p><h2 id="interview-start-heading">Begin your interview</h2><p>Enter your invitation code to get started. Individual invitations authorize one browser session for 48 hours after redemption.</p><label for="code">Your interview invitation code</label><input id="code" type="password" autocomplete="off" maxlength="200">
+<p class="muted">Your work stays in this tab; nothing is submitted automatically. Read our <a href="#privacy">full privacy commitments</a> before starting, or <a id="openPrivacyContact" href="#privacy-contact">ask us a question</a> without an invitation.</p><label class="consent"><input type="checkbox" id="consent">I understand that I am speaking with AI and consent to processing my responses for this interview.</label>
+<button id="start">Begin my interview</button><div class="status" id="welcomeStatus" role="status"></div>
+</section>
+<section id="privacy" aria-labelledby="privacy-heading" style="margin:24px 0;padding:18px 20px;border:1px solid #d7cbb6;border-radius:12px;background:#fffdf8">
 <h2 id="privacy-heading" style="margin:0 0 12px;font-size:26px">A Spoonful of Poppinz… and a metric fuckton of privacy.</h2>
 <p><strong>Your stories belong to you.</strong> Privacy is fundamental to this project.</p>
 <ul style="padding-left:22px;margin:12px 0">
@@ -28,23 +34,20 @@
 <p>We have explicitly disabled optional model-training data sharing with OpenAI and Vercel, and AI conversation logging and response storage with OpenAI. Your responses are sent securely to OpenAI for processing. Standard infrastructure logging and provider safety-related retention policies may still apply. <a href="https://platform.openai.com/docs/guides/your-data" target="_blank" rel="noopener noreferrer">OpenAI data privacy details.</a></p>
 <h3 style="font-size:17px;margin:18px 0 6px">Questions about your privacy?</h3>
 <p>The creator of this site is happy to speak with anyone who has concerns, including arranging a video call with screen sharing to walk through the Vercel and OpenAI privacy settings and explain how your information is handled.</p>
-<details style="margin:14px 0"><summary style="cursor:pointer;font-weight:600;color:#404d41">Request an offline discussion</summary>
+<details id="privacy-contact" style="margin:14px 0"><summary style="cursor:pointer;font-weight:600;color:#404d41">Request an offline discussion</summary>
 <form id="contactForm" class="contact-form">
-<p class="muted">This is a separate, optional request. Your contact details and any note you choose to include will be emailed to the site creator through our email delivery provider and retained in their inbox. Your interview and testimonial will not be attached.</p>
+<p class="muted">This is a separate, optional request. Your contact details and any note you choose to include will be emailed to the site creator through our email delivery provider and retained in their inbox. Your interview and testimonial will not be attached. Short-lived, pseudonymous network request counters help prevent spam; they do not contain your message, name or email address.</p>
 <label for="contactName">Name (optional)</label><input id="contactName" maxlength="120" autocomplete="name">
-<label for="contactEmail">Your email address</label><input id="contactEmail" type="email" maxlength="254" autocomplete="email" required>
+<label for="contactEmail">An email address where we can reply</label><input id="contactEmail" type="email" maxlength="254" autocomplete="email" required><p class="muted">No invitation code or real name is required. If you prefer not to share your usual email address, you can create a separate free email account at <a href="https://protonmail.com/" target="_blank" rel="noopener noreferrer">Proton Mail</a>. Use an address you can access for our reply. This helps keep your usual identity private, but does not guarantee anonymity.</p>
 <label for="contactMessage">What would you like to discuss? (optional)</label><textarea id="contactMessage" rows="3" maxlength="1500" placeholder="Privacy, a video walkthrough, or another question…"></textarea>
-<div class="contact-auth"><label for="contactCode">Invitation code for this private request</label><p class="muted">Use the code you received with your invitation to prevent unsolicited messages.</p><input id="contactCode" type="password" autocomplete="off" maxlength="200" required></div>
+<div hidden aria-hidden="true"><label for="contactWebsite">Website (leave blank)</label><input id="contactWebsite" type="text" autocomplete="off" tabindex="-1"></div>
 <label class="consent"><input id="contactConsent" type="checkbox" required>I agree to share these contact details and my optional note with the site creator so they can respond.</label>
 <button id="contactSend" type="submit">Send private request</button><div id="contactStatus" class="status" role="status"></div>
 </form></details>
 <p><strong>Your stories. Your words. Your decision to share.</strong></p>
 <p class="muted">This is an independent community initiative, not an official Burning Man Project website.</p>
 </section>
-<section class="interview-start" aria-labelledby="interview-start-heading"><p class="eyebrow">Ready to share your story?</p><h2 id="interview-start-heading">Begin your interview</h2><p>Enter your invitation code below to start the AI interview. You do not need to submit an offline discussion request. Individual invitations are for one browser session and expire after 48 hours once redeemed.</p><label for="code">Your interview invitation code</label><input id="code" type="password" autocomplete="off" maxlength="200">
-<label class="consent"><input type="checkbox" id="consent">I understand that I am speaking with AI and consent to processing my responses for this interview.</label>
-<button id="start">Begin my interview</button><div class="status" id="welcomeStatus" role="status"></div>
-</section>
+
 </section>
 <aside id="resumeAuth" hidden class="bubble"><label for="resumeCode">Re-enter invitation code to continue with AI</label><input id="resumeCode" type="password" autocomplete="off" maxlength="200"><div class="actions"><button id="unlock">Continue</button></div><div id="resumeStatus" class="status" role="status"></div><p class="muted">Your previous answers and draft are restored below. You can review or copy them without reconnecting to AI.</p></aside>
 <p id="saveNotice" class="muted" role="status" hidden></p>
@@ -78,6 +81,7 @@
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
+$('openPrivacyContact').addEventListener('click',()=>{$('privacy-contact').open=true});
 const bindingKey='spoonful-session-binding-v1';
 let sessionBinding='';
 try{sessionBinding=sessionStorage.getItem(bindingKey)||''}catch{}
@@ -89,7 +93,7 @@ $('contactForm').addEventListener('submit',async e=>{
   const status=$('contactStatus');
   $('contactSend').disabled=true;status.textContent='Sending your request…';
   try{
-    const r=await fetch('/api/contact',{method:'POST',headers:{'Content-Type':'application/json','x-site-code':$('contactCode').value.trim(),'x-interview-session':sessionBinding},body:JSON.stringify({name:$('contactName').value,email:$('contactEmail').value,message:$('contactMessage').value,consent:$('contactConsent').checked})});
+    const r=await fetch('/api/contact',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:$('contactName').value,email:$('contactEmail').value,message:$('contactMessage').value,consent:$('contactConsent').checked,website:$('contactWebsite').value})});
     const data=await r.json().catch(()=>({}));
     if(!r.ok||!data.ok)throw Error(data.error||'Unable to send your request. Please try again.');
     $('contactForm').reset();status.textContent='Your request has been accepted for delivery. The site creator can contact you using the address you provided.';
