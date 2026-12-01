@@ -28,7 +28,6 @@ Set server-side environment variables in the Vercel project. Never expose secret
 | `OPENAI_API_KEY` | Secret | Project-scoped OpenAI API key |
 | `INTERVIEW_MODEL` | Config | Currently `gpt-6.2-sol` |
 | `SYNTHESIS_MODEL` | Config | Currently `gpt-6.2-sol` |
-| `INVITATIONS_REQUIRED` | Config | Currently `true`; enforces individual invitations |
 | `INVITATIONS_KV_REST_API_URL` | Config/Integration | Upstash Redis REST endpoint |
 | `INVITATIONS_KV_REST_API_TOKEN` | Secret/Integration | Upstash write-capable REST token; do not use the read-only token |
 | `INVITATION_ADMIN_CODE` | Secret | Random administrator password, at least 32 characters |
@@ -65,10 +64,7 @@ The following overrides are optional; the defaults are embedded in `lib/invitati
 
 These are fixed UTC windows, not sliding windows. Every redemption attempt consumes the per-network allowance, including successful attempts and refresh/resume. The global failure counter is released for successful authentication. Administrator failures are counted; successful administrator authentication releases its reservation. Redis failures block redemption and administrator authentication (fail closed). Counters use keyed, short-lived network fingerprints and expire automatically; raw IP addresses, codes and interview content are not written to these counters.
 
-### Legacy migration variables
-
-- `SITE_CODE` remains in the Vercel project only as a migration fallback if `INVITATIONS_REQUIRED` is ever set to anything other than `true`. It is not accepted by the current production deployment while the flag is `true`.
-- Do not turn off `INVITATIONS_REQUIRED`. Once old deployments and the fallback have been safely retired, remove `SITE_CODE`, the fallback branch in `lib/invitations.mjs`, and the feature flag. This cleanup has not yet been done.
+Individual invitation codes are mandatory in every deployment environment. The legacy shared `SITE_CODE` authentication path and `INVITATIONS_REQUIRED` feature flag have been removed from the application. Remove both obsolete variables from the Vercel project settings; they are no longer read by current code.
 
 Redeploy after changing environment variables.
 
@@ -136,7 +132,7 @@ Do not create long-lived AWS access keys for this integration. The deployed stac
 Tested manually against the production site:
 
 - Administrator authentication and Redis connectivity.
-- Legacy shared invitation rejected while `INVITATIONS_REQUIRED=true`.
+- Legacy shared-code authentication removed; individual invitation codes and browser-session binding are mandatory.
 - Individual invitation redemption; same-tab refresh recovery and reauthentication.
 - Second independent browser rejected for an already redeemed code.
 - Interview and editorial usage counters.
@@ -149,7 +145,7 @@ Still to verify:
 - [x] Offline discussion email delivery through SES/OIDC (accepted by SES and received at the configured inbox).
 - Hard campaign/invitation quota exhaustion.
 - Mobile usability and final visual review.
-- Final removal of the legacy `SITE_CODE` fallback and obsolete Vercel deployments.
+- Remove obsolete `SITE_CODE` and `INVITATIONS_REQUIRED` variables from Vercel; review old immutable deployment URLs.
 - Repository cleanup and YubiKey commit signing/rebase.
 
 ## Repository notes
