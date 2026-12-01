@@ -16,7 +16,7 @@ This stack grants the production Vercel deployment permission to send the site's
 | SES production sending | Enabled |
 | Daily quota at inspection | 50,000 |
 | Maximum send rate at inspection | 14 messages/second |
-| Proposed sender | `notifications@spoonfulofpoppinz.com` |
+| Proposed sender | `contact-request@spoonfulofpoppinz.com` |
 
 The existing verified domain identity is sufficient for the proposed sender. SES reports DKIM signing as enabled and successful, and the custom MAIL FROM domain mail.spoonfulofpoppinz.com is successful. No new SES domain identity or DKIM setup is required.
 
@@ -44,7 +44,7 @@ The IAM trust policy in the template matches the exact production subject. Previ
 
    | Parameter | Value |
    | --- | --- |
-   | `ContactFromAddress` | Keep the default `notifications@spoonfulofpoppinz.com`, unless a different sender under the verified `spoonfulofpoppinz.com` identity is intended. |
+   | `ContactFromAddress` | Keep the default `contact-request@spoonfulofpoppinz.com`, unless a different sender under the verified `spoonfulofpoppinz.com` identity is intended. |
    | `ContactRecipientEmail` | The operator's private receiving address. Enter it directly in the AWS console; do not commit it to Git or paste it into chat. |
 
    `ContactRecipientEmail` is marked `NoEcho`, but it is still a CloudFormation stack parameter. Limit access to stack details and IAM permissions to trusted administrators.
@@ -75,7 +75,7 @@ The SES backend change is not yet implemented. Once the application uses the Ver
 | --- | --- | --- |
 | `AWS_ROLE_ARN` | `VercelSesRoleArn` stack output | Config |
 | `AWS_REGION` | `us-west-2` | Config |
-| `CONTACT_FROM_EMAIL` | `notifications@spoonfulofpoppinz.com` (must match the CloudFormation parameter) | Config |
+| `CONTACT_FROM_EMAIL` | `contact-request@spoonfulofpoppinz.com` (must match the CloudFormation parameter) | Config |
 | `CONTACT_TO_EMAIL` | Same recipient entered as `ContactRecipientEmail` | Secret |
 
 Do not create `AWS_ACCESS_KEY_ID` or `AWS_SECRET_ACCESS_KEY`. The intended integration uses short-lived credentials obtained through Vercel OIDC. Do not remove or replace the existing Resend code/variables until the SES implementation has been deployed and verified. The current `api/contact.mjs` still calls Resend.
