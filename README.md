@@ -1,6 +1,6 @@
 # A Spoonful of Poppinz
 
-Independent, invitation-only AI interview assistant for friends and colleagues of Nathan Altman (Mary A. Poppins). Text-first; device dictation works in the text field. No automatic email submission.
+Independent, invitation-only AI interview assistant for friends and colleagues of Nathan Altman (Mary A. Poppinz). Text-first; device dictation works in the text field. No automatic email submission.
 
 ## Deploy a private pilot
 
