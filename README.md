@@ -79,3 +79,18 @@ Each invitation allows 45 interview attempts and five attempts per each editoria
 4. Older Vercel deployment URLs may still contain legacy credentials. Protect/delete obsolete deployments, or rotate the OpenAI project key after successful migration and revoke the old key; ensure the new key is only used in enforced deployments. Do the same for old email credentials if legacy contact access must be blocked. Review Firewall rules (Hobby supports one rate-limit rule; target /api/ with a path-prefix condition if available), usage notifications, and Redis free-tier quotas. Do not assume a request ceiling is a dollar ceiling; retain the OpenAI hard spending cap and notifications.
 
 This feature is not enabled or live-tested until Redis and the enforcement flag are configured. No OpenAI administrative key is needed in the application.
+
+## Authentication throttles
+
+These optional server-side configuration variables have built-in defaults:
+
+| Variable | Type | Default |
+| --- | --- | --- |
+| INVITATION_REDEMPTION_LIMIT | Config | 10 |
+| INVITATION_REDEMPTION_WINDOW_SECONDS | Config | 900 |
+| ADMIN_AUTH_FAILURE_LIMIT | Config | 5 |
+| ADMIN_AUTH_WINDOW_SECONDS | Config | 900 |
+| GLOBAL_INVITATION_FAILURE_LIMIT | Config | 200 |
+| GLOBAL_INVITATION_FAILURE_WINDOW_SECONDS | Config | 3600 |
+
+All redemption attempts count toward the per-network ceiling, including successful redemptions and refresh/resume. The global redemption-failure counter and administrator failure counter reserve slots atomically before authentication and release them for non-authentication failures or valid credentials, as applicable. In-flight requests temporarily occupy slots. These are fixed UTC windows, not sliding windows. Once a ceiling is reached, authentication is blocked until the next window, even for valid credentials. Existing authenticated interviews are not subject to redemption throttling until reauthentication is needed; their existing interview quotas remain enforced. Redis failures block redemption and administrator authentication rather than allowing an unlimited fallback. Counters contain only short-lived, keyed network fingerprints and aggregate counts, with TTLs of twice the relevant window. No raw network addresses, invitation codes, administrator codes or interview content are stored in these counters. Test in a nonproduction environment with low thresholds and fictional data before launch. These controls protect the invitation/administration endpoint, not every possible request to the hosting platform.
