@@ -29,6 +29,21 @@ async function reserveContact(request,secret){
  return data.result===1;
 }
 const reply = (status,body) => Response.json(body,{status,headers:{'Cache-Control':'no-store'}});
+function logDeliveryFailure(stage,error){
+ const message=String(error?.message||'Unknown error')
+  .replace(/[A-Z0-9.!#$%&'*+/=?^`_{|}~-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi,'[email]')
+  .replace(/arn:aws:[^\s'"]+/gi,'[aws-arn]')
+  .replace(/Bearer\s+\S+/gi,'Bearer [redacted]')
+  .slice(0,300);
+ console.error('contact_delivery_failed',{
+  stage,
+  errorName:String(error?.name||'Error').slice(0,80),
+  errorCode:String(error?.Code||error?.code||'').slice(0,100),
+  httpStatusCode:error?.$metadata?.httpStatusCode||null,
+  requestId:error?.$metadata?.requestId||null,
+  message
+ });
+}
 export default {
   async fetch(request){
     if(request.method!=='POST')return reply(405,{error:'POST required.'});
@@ -49,8 +64,13 @@ export default {
       let allowed;
       try{allowed=await reserveContact(request,rateSecret)}catch{return reply(503,{error:'Private contact requests are temporarily unavailable. Please ask your inviter to put you in touch.'})}
       if(!allowed)return reply(429,{error:'Private contact request limit reached. Please try again later or ask your inviter to put you in touch.'});
-      const client=new SESv2Client({region,credentials:awsCredentialsProvider({roleArn})});
+      let client,stage='aws-oidc-credentials';
       try{
+        const credentialsProvider=awsCredentialsProvider({roleArn});
+        const credentials=await credentialsProvider();
+        if(!credentials?.accessKeyId)throw new Error('AWS OIDC did not return temporary credentials');
+        stage='ses-send';
+        client=new SESv2Client({region,credentials:credentialsProvider,maxAttempts:1});
         await client.send(new SendEmailCommand({
           FromEmailAddress:from,
           Destination:{ToAddresses:[to]},
@@ -60,7 +80,8 @@ export default {
             Body:{Text:{Data:'A participant requested an offline discussion.\n\nName: '+(name||'Not provided')+'\nContact email: '+email+'\n\nOptional note:\n'+(message||'No note provided')+'\n\nNo interview or testimonial data was attached.',Charset:'UTF-8'}}
           }}
         }),{abortSignal:AbortSignal.timeout(15000)});
-      }catch{return reply(502,{error:'Unable to send the request. Please try again later or contact your inviter.'})}
+      }catch(error){logDeliveryFailure(stage,error);return reply(502,{error:'Unable to send the request. Please try again later or contact your inviter.'})}
+      finally{client?.destroy()}
       return reply(200,{ok:true});
     }catch{return reply(400,{error:'Unable to complete the request. Please try again.'})}
   }
