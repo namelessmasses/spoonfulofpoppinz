@@ -2,11 +2,14 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
   "buildCommand": "",
-  "installCommand": "",
   "outputDirectory": ".",
   "functions": {
     "api/interview.mjs": {
       "maxDuration": 60
+    },
+    "api/contact.mjs": {
+      "maxDuration": 30
     }
-  }
+  },
+  "installCommand": "npm install --ignore-scripts --no-audit --no-fund"
 }
