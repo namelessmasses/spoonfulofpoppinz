@@ -116,7 +116,7 @@ AWS inspection confirmed:
 - SES region: `us-west-2`.
 - Verified SES domain identity: `spoonfulofpoppinz.com`; sending is enabled, DKIM signing is successful, and custom MAIL FROM `mail.spoonfulofpoppinz.com` is successful.
 - SES production sending is enabled, with a 50,000-message daily quota and 14 messages/second at the time of inspection.
-- Selected sender: `notifications@spoonfulofpoppinz.com`.
+- Selected sender: `contact-request@spoonfulofpoppinz.com`.
 - Vercel project OIDC token generation is enabled in Team issuer mode for the `ngarimu-llc` team.
 
 CloudFormation template: [`infrastructure/cloudformation/spoonfulofpoppinz-vercel-ses.yaml`](infrastructure/cloudformation/spoonfulofpoppinz-vercel-ses.yaml).
@@ -124,7 +124,7 @@ CloudFormation template: [`infrastructure/cloudformation/spoonfulofpoppinz-verce
 Planned stack: `spoonfulofpoppinz-vercel-ses` in `us-west-2`. It creates the team-specific Vercel OIDC provider and a production-only IAM role named `spoonfulofpoppinz-vercel-ses-production`. The role is restricted to the `spoonfulofpoppinz` production deployment, the verified `spoonfulofpoppinz.com` SES identity, the configured sender and the operator's recipient address. The template has passed CloudFormation template validation but **has not yet been deployed**.
 
 The stack parameters are:
-- `ContactFromAddress`: defaults to `notifications@spoonfulofpoppinz.com`.
+- `ContactFromAddress`: defaults to `contact-request@spoonfulofpoppinz.com`.
 - `ContactRecipientEmail`: operator's private receiving address; marked `NoEcho` in CloudFormation.
 
 Deploy with the `CAPABILITY_NAMED_IAM` capability. After stack creation, use its `VercelSesRoleArn` output and configure the production Vercel variables `AWS_ROLE_ARN`, `AWS_REGION=us-west-2`, `CONTACT_FROM_EMAIL` and `CONTACT_TO_EMAIL`. The application must first be updated to obtain temporary credentials through Vercel OIDC and call SES; these variables alone will not enable delivery. See [the CloudFormation deployment guide](infrastructure/cloudformation/README.md).
