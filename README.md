@@ -119,7 +119,7 @@ AWS inspection confirmed:
 - Suggested sender: `notifications@ngarimu.com`.
 - Vercel project OIDC token generation is enabled in Team issuer mode for the `ngarimu-llc` team.
 
-CloudFormation template: [`infra/cloudformation/spoonfulofpoppinz-vercel-ses.yaml`](infra/cloudformation/spoonfulofpoppinz-vercel-ses.yaml).
+CloudFormation template: [`infrastructure/cloudformation/spoonfulofpoppinz-vercel-ses.yaml`](infrastructure/cloudformation/spoonfulofpoppinz-vercel-ses.yaml).
 
 Planned stack: `spoonfulofpoppinz-vercel-ses` in `us-west-2`. It creates the team-specific Vercel OIDC provider and a production-only IAM role named `spoonfulofpoppinz-vercel-ses-production`. The role is restricted to the `spoonfulofpoppinz` production deployment, the verified `ngarimu.com` SES identity, the configured sender and the operator's recipient address. The template has passed CloudFormation template validation but **has not yet been deployed**.
 
@@ -127,7 +127,7 @@ The stack parameters are:
 - `ContactFromAddress`: defaults to `notifications@ngarimu.com`.
 - `ContactRecipientEmail`: operator's private receiving address; marked `NoEcho` in CloudFormation.
 
-Deploy with the `CAPABILITY_NAMED_IAM` capability. After stack creation, use its `VercelSesRoleArn` output and configure the production Vercel variables `AWS_ROLE_ARN`, `AWS_REGION=us-west-2`, `CONTACT_FROM_EMAIL` and `CONTACT_TO_EMAIL`. The application must first be updated to obtain temporary credentials through Vercel OIDC and call SES; these variables alone will not enable delivery. See [the CloudFormation deployment guide](infra/cloudformation/README.md).
+Deploy with the `CAPABILITY_NAMED_IAM` capability. After stack creation, use its `VercelSesRoleArn` output and configure the production Vercel variables `AWS_ROLE_ARN`, `AWS_REGION=us-west-2`, `CONTACT_FROM_EMAIL` and `CONTACT_TO_EMAIL`. The application must first be updated to obtain temporary credentials through Vercel OIDC and call SES; these variables alone will not enable delivery. See [the CloudFormation deployment guide](infrastructure/cloudformation/README.md).
 
 Do not create long-lived AWS access keys for this integration. Do not deploy the stack or switch the contact backend until the recipient address, sender and IAM trust policy have been reviewed.
 
@@ -160,7 +160,7 @@ Still to verify:
 - `api/invitations.mjs`: administrator actions and invitation redemption endpoint.
 - `api/contact.mjs`: offline discussion email endpoint (currently Resend; SES migration pending).
 - `lib/invitations.mjs`: Redis registry, invitation validation, quotas and authentication throttles.
-- `infra/cloudformation/`: AWS infrastructure templates and deployment instructions.
+- `infrastructure/cloudformation/`: AWS infrastructure templates and deployment instructions.
 - `vercel.json`: Vercel routing/build configuration and function timeout.
 
 Use fictional data when testing. Never put API keys, invitation codes, AWS credentials, contact addresses or participant stories in GitHub issues, logs or commits.
