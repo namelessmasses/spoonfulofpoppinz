@@ -15,7 +15,7 @@ Independent, invitation-only AI interview assistant for friends and colleagues o
 5. Configure Vercel Firewall rate limits for /api/interview, project rate limits and billing alerts before distributing the invitation. Project budget alerts are not a hard spending cap. This MVP has only best-effort per-instance rate limiting and request size/output limits; do not open unrestricted public access.
 6. Add spoonfulofpoppinz.com in Vercel Domains and follow the displayed DNS records. Share the invitation code separately.
 
-The app stores interview content only in the active browser page and does not have a database. Each model request sends the relevant content to OpenAI with store:false. Provider retention and processing policies still apply. Refreshing or clearing the page loses the interview. Avoid confidential information. No interviews are sent to the organizers by the app. Do not log request bodies or model outputs. Never put API keys in GitHub or client-side variables.
+The app temporarily saves the transcript, unsent answer, letter, signature fields and revision request in browser sessionStorage, with no server-side interview database. Refreshing the same tab restores progress; the invitation code is never saved and must be re-entered to resume AI requests. Closing the tab normally clears session storage, although browser restoration can retain it. Use Clear interview and start over to erase the saved session. Each model request sends the relevant content to OpenAI with store:false. Provider retention and processing policies still apply. Avoid confidential information. No interviews are sent to the organizers by the app. Do not log request bodies or model outputs. Never put API keys in GitHub or client-side variables.
 
 ## Architecture
 
@@ -35,3 +35,7 @@ The default interview reasoning effort is `medium`; analysis, composition and ve
 | `VERIFICATION_REASONING_EFFORT` | `high` |
 
 Accepted overrides: `low`, `medium`, `high`, `xhigh`, `max` (subject to selected model support). Invalid values fall back to the stage default. Redeploy after changing variables. Higher reasoning can increase latency and billed tokens; evaluate with representative interviews. The current per-request upstream timeout remains 55 seconds.
+
+## Refresh recovery and signatures
+
+The participant enters their own name, optional title or affiliation, and closing independently of the AI-generated email body. The app requires a name and affirmative review before enabling copy or mailto; this is self-attestation, not identity verification. Approval resets after refresh or editing. Browser autosave is tab- and origin-specific; it does not synchronize between devices or domains. Test by refreshing mid-interview, with an unsent answer, and on the review screen. Check that Clear interview removes the session, failed requests preserve unsent text, and the invitation code is not persisted. If refreshed during an AI request, the last completed step is restored and the request may need retrying.
