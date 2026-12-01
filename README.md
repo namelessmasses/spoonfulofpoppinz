@@ -1,0 +1,24 @@
+# A Spoonful of Poppinz
+
+Independent, invitation-only AI interview assistant for friends and colleagues of Nathan Altman (Mary A. Poppins). Text-first; device dictation works in the text field. No automatic email submission.
+
+## Deploy a private pilot
+
+1. Import `namelessmasses/spoonfulofpoppinz` into Vercel. Use the **Other** framework preset, repository root, no build command and default output directory.
+2. Add server-only environment variables in Vercel:
+   - `OPENAI_API_KEY`: project-scoped key from Ngarimu LLC / spoonfulofpoppinz.
+   - `SITE_CODE`: long, random invitation code (at least 20 characters).
+   - `INTERVIEW_MODEL` (optional, default `gpt-6.2-astra`).
+   - `SYNTHESIS_MODEL` (optional, default `gpt-6.2-astra`).
+3. Deploy. Confirm the OpenAI project has access to both models; change model variables if necessary.
+4. Test an interview using fictional data, including skipped questions, corrections, revision, failed requests and phone dictation. Review email accuracy and check browser network requests for absence of secrets.
+5. Configure Vercel Firewall rate limits for /api/interview, project rate limits and billing alerts before distributing the invitation. Project budget alerts are not a hard spending cap. This MVP has only best-effort per-instance rate limiting and request size/output limits; do not open unrestricted public access.
+6. Add spoonfulofpoppinz.com in Vercel Domains and follow the displayed DNS records. Share the invitation code separately.
+
+The app stores interview content only in the active browser page and does not have a database. Each model request sends the relevant content to OpenAI with store:false. Provider retention and processing policies still apply. Refreshing or clearing the page loses the interview. Avoid confidential information. No interviews are sent to the organizers by the app. Do not log request bodies or model outputs. Never put API keys in GitHub or client-side variables.
+
+## Architecture
+
+Static HTML/CSS/JS + Vercel Node.js function using OpenAI Responses API. Separate interview, evidence analysis, letter composition and factual review calls. The participant must review, edit and send their own email. Text-first to minimize deployment complexity. Future voice features can reuse the transcript interface.
+
+Model availability and real API calls require a configured project key. Deployment and end-to-end verification are required before public launch.
