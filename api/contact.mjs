@@ -1,17 +1,37 @@
-import {authorize,enabled} from '../lib/invitations.mjs';
+import {createHmac} from 'node:crypto';
 
-const recent = new Map();
+// Separate from interviews: only short-lived pseudonymous abuse counters.
+const reserveScript = `
+local hourly=tonumber(redis.call('GET',KEYS[1]) or '0')
+local daily=tonumber(redis.call('GET',KEYS[2]) or '0')
+if hourly>=3 or daily>=20 then return 0 end
+redis.call('INCR',KEYS[1])
+redis.call('EXPIRE',KEYS[1],7200)
+redis.call('INCR',KEYS[2])
+redis.call('EXPIRE',KEYS[2],172800)
+return 1
+`;
+async function reserveContact(request,secret){
+ const url=process.env.UPSTASH_REDIS_REST_URL||process.env.KV_REST_API_URL;
+ const token=process.env.UPSTASH_REDIS_REST_TOKEN||process.env.KV_REST_API_TOKEN;
+ if(!url||!token)throw Error('Contact limiter unavailable');
+ const now=Date.now(),hour=Math.floor(now/3600000),day=Math.floor(now/86400000);
+ const ip=(request.headers.get('x-vercel-forwarded-for')||'unknown').split(',')[0].trim();
+ const scope=process.env.VERCEL_ENV==='production'?'production':'nonproduction';
+ const fingerprint=createHmac('sha256',secret).update(hour+':'+ip).digest('hex');
+ const prefix='spoonful:contact:v1:'+scope;
+ const r=await fetch(url,{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify(['EVAL',reserveScript,2,prefix+':hour:'+hour+':'+fingerprint,prefix+':day:'+day]),signal:AbortSignal.timeout(8000)});
+ if(!r.ok)throw Error('Contact limiter unavailable');
+ const data=await r.json();
+ if(data.error||![0,1].includes(data.result))throw Error('Contact limiter unavailable');
+ return data.result===1;
+}
 const reply = (status,body) => Response.json(body,{status,headers:{'Cache-Control':'no-store'}});
 export default {
   async fetch(request){
     if(request.method!=='POST')return reply(405,{error:'POST required.'});
-    const secret=process.env.SITE_CODE||'', key=process.env.RESEND_API_KEY, to=process.env.CONTACT_TO_EMAIL, from=process.env.CONTACT_FROM_EMAIL;
-    if((!enabled()&&secret.length<20)||!key||!to||!from)return reply(503,{error:'Private contact requests are not available yet. Please ask your inviter to put you in touch.'});
-    const now=Date.now(), ip=request.headers.get('x-vercel-forwarded-for')?.split(',')[0]||'unknown';
-    for(const [k,v] of recent)if(now-v.start>=3600000)recent.delete(k);
-    const rate=recent.get(ip)||{start:now,count:0};
-    if(rate.count>=3)return reply(429,{error:'Too many requests. Please try again later.'});
-    rate.count++;recent.set(ip,rate);
+    const key=process.env.RESEND_API_KEY, to=process.env.CONTACT_TO_EMAIL, from=process.env.CONTACT_FROM_EMAIL;
+    if(!key||!to||!from)return reply(503,{error:'Private contact requests are not available yet. Please ask your inviter to put you in touch.'});
     try {
       const raw=await request.text();
       if(raw.length>16000)return reply(413,{error:'Request is too long.'});
@@ -19,8 +39,10 @@ export default {
       if(!body||typeof body!=='object'||body.consent!==true||typeof body.email!=='string'||typeof body.name!=='string'||typeof body.message!=='string')return reply(400,{error:'Enter your contact details and confirm consent.'});
       const email=body.email.trim(),name=body.name.trim(),message=body.message.trim();
       if(email.length>254||!/^[-a-zA-Z0-9.!#$%&'*+/=?^_`{|}~]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(email)||name.length>120||message.length>1500)return reply(400,{error:'Check your email address and message length.'});
-      const auth=await authorize(request,'contact');
-      if(!auth.ok)return reply(auth.status||401,{error:auth.error});
+      if(body.website)return reply(400,{error:'Unable to complete the request.'});
+      let allowed;
+      try{allowed=await reserveContact(request,key)}catch{return reply(503,{error:'Private contact requests are temporarily unavailable. Please ask your inviter to put you in touch.'})}
+      if(!allowed)return reply(429,{error:'Private contact request limit reached. Please try again later or ask your inviter to put you in touch.'});
       const result=await fetch('https://api.resend.com/emails',{method:'POST',headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},body:JSON.stringify({from,to:[to],subject:'A Spoonful of Poppinz — private discussion request',text:'A participant requested an offline discussion.\n\nName: '+(name||'Not provided')+'\nContact email: '+email+'\n\nOptional note:\n'+(message||'No note provided')+'\n\nNo interview or testimonial data was attached.'}),signal:AbortSignal.timeout(15000)});
       if(!result.ok)return reply(502,{error:'Unable to send the request. Please try again later or contact your inviter.'});
       return reply(200,{ok:true});
