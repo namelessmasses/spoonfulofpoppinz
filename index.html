@@ -65,7 +65,7 @@
 <section id="review" hidden>
 <p class="eyebrow">Your words, your recommendation</p><h2>Your testimonial</h2>
 <p>Read carefully. Make sure it accurately reflects your experiences and opinions. Edit anything you want.</p>
-<p class="muted">To: executivesearch@burningman.org<br>Subject: Personal recommendation — Nathan Altman (Mary A. Poppinz)</p>
+<p class="muted">To: executivesearch@burningman.org<br>Subject: Personal recommendation — Poppinz</p>
 <label for="email">Email body (signature added separately)</label><textarea id="email" rows="18"></textarea>
 <h2>Sign your letter</h2>
 <p class="muted">Enter your preferred name — the name you want to sign your letter with. This can be your playa name, chosen name or any name you use. Add a title, affiliation or additional name only if you wish. The AI does not write your signature.</p>
@@ -111,7 +111,7 @@ function save(){if(screen==='welcome')return;try{sessionStorage.setItem(storageK
 function readyForAI(){if(code)return true;$('resumeAuth').hidden=false;$('resumeCode').focus();return false;}
 $('unlock').onclick=async()=>{const entered=$('resumeCode').value.trim();if(!entered)return status('resumeStatus','Enter your invitation code.');$('unlock').disabled=true;status('resumeStatus','Checking your invitation…');try{await redeem(entered);code=entered;$('resumeCode').value='';$('resumeAuth').hidden=true;status('resumeStatus','');if($('saveNotice').textContent==='Your interview was restored from this tab. Re-enter your invitation code to continue with AI.'){$('saveNotice').hidden=true;$('saveNotice').textContent='';}}catch(e){status('resumeStatus',e.message)}finally{$('unlock').disabled=false}};
 for(const id of savedFields)$(id).addEventListener('input',save);
-const opening="Tell me a little about how you first met Nathan and what your relationship with him has been like over the years.";
+const opening="Tell me a little about how you first met Poppinz and what your relationship with him has been like over the years.";
 function status(id,t){$(id).textContent=t}
 function show(id){screen=id;$('reset').hidden=id==='welcome';$('sessionReminder').hidden=id==='welcome';document.body.classList.toggle('session-active',id!=='welcome');for(const s of ['welcome','interview','review'])$(s).hidden=s!==id;$('resumeAuth').hidden=id==='welcome'||!!code;window.scrollTo(0,0);save()}
 function lock(v){busy=v;for(const id of ['send','skip','generate','revise','continue','reset'])$(id).disabled=v;approval()}
@@ -131,7 +131,7 @@ async function generate(revision=''){if(busy||!readyForAI())return;if(!messages.
 $('generate').onclick=()=>{if($('answer').value.trim())return status('status','Send your current answer before generating the letter.');generate()};$('revise').onclick=()=>{const r=$('revision').value.trim();if(!r)return status('reviewStatus','Tell the interviewer what to change.');if(r.length>12000)return;generate(r)};
 $('continue').onclick=()=>{show('interview');$('answer').focus()};$('approve').onchange=approval;$('email').oninput=()=>{$('approve').checked=false;approval()};
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(signedLetter());status('reviewStatus','Letter copied.')}catch{status('reviewStatus','Copy the email body and signature preview manually.')}};
-$('mail').onclick=()=>{window.location.href='mailto:executivesearch@burningman.org?subject='+encodeURIComponent('Personal recommendation — Nathan Altman (Mary A. Poppinz)')+'&body='+encodeURIComponent(signedLetter())};
+$('mail').onclick=()=>{window.location.href='mailto:executivesearch@burningman.org?subject='+encodeURIComponent('Personal recommendation — Poppinz')+'&body='+encodeURIComponent(signedLetter())};
 $('reset').onclick=()=>{if(confirm('Clear your current interview and letter? This cannot be undone. If you have redeemed a single-use invitation, you will need a new code to start over.')){try{sessionStorage.removeItem(storageKey);sessionStorage.removeItem(bindingKey)}catch{}location.reload()}};
 try{const data=JSON.parse(sessionStorage.getItem(storageKey)||'null');if(data&&['interview','review'].includes(data.screen)&&Array.isArray(data.messages)&&data.messages.every(m=>m&&['user','assistant'].includes(m.role)&&typeof m.content==='string')){messages=data.messages;for(const id of savedFields)if(typeof data.fields?.[id]==='string')$(id).value=data.fields[id];for(const m of messages)renderMessage(m.role,m.content);$('consent').checked=true;$('approve').checked=false;if(!messages.length)add('assistant',opening);show(data.screen);approval();$('saveNotice').hidden=false;$('saveNotice').textContent='Your interview was restored from this tab. Re-enter your invitation code to continue with AI.';}}catch{$('saveNotice').hidden=false;$('saveNotice').textContent='Unable to restore your previous session.';}
 </script>
