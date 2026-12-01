@@ -67,7 +67,7 @@ Resources are tagged with `Project=spoonfulofpoppinz` and `ManagedBy=CloudFormat
 
 The role trust is limited to the production Vercel project. Its SES permission is limited to `ses:SendEmail`, the `spoonfulofpoppinz.com` identity, the configured From address, and the configured recipient address. It does not grant general SES administration or access to other AWS services.
 
-## Vercel configuration after the application code is migrated
+## Vercel production configuration
 
 The application uses the Vercel OIDC credentials provider and AWS SES v2 SDK. These **Production-only** Vercel environment variables are configured:
 
@@ -78,7 +78,7 @@ The application uses the Vercel OIDC credentials provider and AWS SES v2 SDK. Th
 | `CONTACT_FROM_EMAIL` | `contact-request@spoonfulofpoppinz.com` (must match the CloudFormation parameter) | Config |
 | `CONTACT_TO_EMAIL` | Same recipient entered as `ContactRecipientEmail` | Secret |
 
-Do not create `AWS_ACCESS_KEY_ID` or `AWS_SECRET_ACCESS_KEY`. The intended integration uses short-lived credentials obtained through Vercel OIDC. The contact backend no longer calls Resend.
+Do not create `AWS_ACCESS_KEY_ID` or `AWS_SECRET_ACCESS_KEY`. The production deployment uses short-lived credentials obtained through Vercel OIDC. The contact backend no longer calls Resend.
 
 The IAM trust policy is production-only. Do not expect preview or development deployments to send via this role. Use a separate, deliberately scoped test role/stack if non-production email testing is required.
 
@@ -89,7 +89,7 @@ The IAM trust policy is production-only. Do not expect preview or development de
 - [x] Role trust subject is restricted to the intended production project.
 - [x] IAM policy has only `ses:SendEmail` and the intended identity/from/recipient conditions.
 - [x] Vercel Production environment variables match the stack outputs and parameters.
-- [ ] The contact function obtains temporary AWS credentials via OIDC (no long-lived AWS keys).
+- [x] SES/OIDC application code is deployed to Vercel production (deployment READY).\n- [ ] Confirm the contact function obtains temporary AWS credentials via OIDC (no long-lived AWS keys).
 - [ ] A test offline-discussion request is accepted and the message arrives at the intended inbox.
 - [ ] The email contains only the participant's optional name, reply address and optional note; no interview or testimonial content.
 - [ ] Redis spam quotas still apply and fail closed if Redis is unavailable.
