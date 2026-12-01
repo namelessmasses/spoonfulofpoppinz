@@ -10,6 +10,11 @@ Parameters:
     Description: Sender address under the verified spoonfulofpoppinz.com SES identity.
     AllowedPattern: '^[^\s@]+@spoonfulofpoppinz\.com$'
     ConstraintDescription: Must be an email address at spoonfulofpoppinz.com.
+  ConfigurationSetName:
+    Type: String
+    Default: ses-config-set-basic-default
+    Description: Existing SES configuration set automatically associated with the verified sender identity.
+
   ContactRecipientEmail:
     Type: String
     NoEcho: true
@@ -62,6 +67,7 @@ Resources:
                   - ses:SendEmail
                 Resource:
                   - !Sub arn:${AWS::Partition}:ses:us-west-2:${AWS::AccountId}:identity/spoonfulofpoppinz.com
+                  - !Sub arn:${AWS::Partition}:ses:us-west-2:${AWS::AccountId}:configuration-set/${ConfigurationSetName}
                 Condition:
                   StringEquals:
                     ses:FromAddress: !Ref ContactFromAddress
@@ -88,6 +94,9 @@ Outputs:
   SesIdentityArn:
     Description: Existing verified SES identity used by the role.
     Value: !Sub arn:${AWS::Partition}:ses:us-west-2:${AWS::AccountId}:identity/spoonfulofpoppinz.com
+  SesConfigurationSetArn:
+    Description: Existing configuration set automatically applied to this SES identity.
+    Value: !Sub arn:${AWS::Partition}:ses:us-west-2:${AWS::AccountId}:configuration-set/${ConfigurationSetName}
   SesRegion:
     Description: Region containing the verified SES identity.
     Value: us-west-2
