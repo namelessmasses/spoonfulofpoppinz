@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>A Spoonful of Poppinz</title>
+<style>
+*{box-sizing:border-box}html{color-scheme:light}body{margin:0;background:#f7f2e9;color:#302e29;font:16px/1.6 system-ui,sans-serif}main{max-width:760px;margin:auto;padding:24px 20px 48px}header{display:flex;align-items:center;gap:12px;border-bottom:1px solid #d7cbb6;padding-bottom:14px}header span{font:italic 22px Georgia,serif}.eyebrow{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#74634e}h1,h2{font-family:Georgia,serif;font-weight:normal;line-height:1.15}h1{font-size:clamp(39px,8vw,64px);margin:24px 0 16px}h2{font-size:29px}p{margin:12px 0}button,input,textarea{font:inherit}button{background:#404d41;color:#fff;border:1px solid #404d41;border-radius:8px;padding:10px 16px;cursor:pointer}button.secondary{background:transparent;color:#404d41;border-color:#a99a82}button:disabled{opacity:.5;cursor:not-allowed}input:not([type=checkbox]),textarea{width:100%;border:1px solid #baa990;background:#fffdf8;border-radius:8px;padding:12px;color:inherit}textarea{resize:vertical}input:focus,textarea:focus,button:focus-visible{outline:3px solid #8c9b80;outline-offset:2px}.actions{display:flex;flex-wrap:wrap;gap:9px;margin:14px 0}.muted{font-size:13px;color:#665d50}.consent{display:flex;gap:10px;align-items:flex-start;margin:16px 0}.consent input{margin-top:6px}#log{display:grid;gap:14px;margin:22px 0}.bubble{padding:16px 18px;border:1px solid #ded4c4;border-radius:12px;background:#fffdf8;white-space:pre-wrap;overflow-wrap:anywhere}.bubble.user{background:#e8e4d9;margin-left:10%;border-color:#d6ccba}.bubble.assistant{margin-right:8%}.role{font-size:11px;letter-spacing:1px;text-transform:uppercase;color:#6c6050;margin-bottom:4px}.status{min-height:25px;color:#6d5036;font-size:14px}footer{border-top:1px solid #d7cbb6;margin-top:30px;padding-top:16px}footer button{font-size:13px}section[hidden]{display:none}#email{line-height:1.65;min-height:350px}label{font-weight:500}a{color:inherit}
+</style></head>
+<body><main>
+<header><svg width="42" height="40" viewBox="0 0 60 55" aria-hidden="true"><path d="M4 28Q12 2 30 2Q48 2 56 28Q46 20 39 28Q30 20 21 28Q14 20 4 28Z" fill="#404d41"/><path d="M30 27V45Q30 53 37 51Q43 50 43 44" stroke="#404d41" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg><span>A Spoonful of Poppinz</span></header>
+<section id="welcome">
+<p class="eyebrow">An independent community initiative</p>
+<h1>Every friendship<br>has a story.</h1>
+<p>You know Nathan Altman, aka Mary A. Poppins, in a way no job application could capture. Share your experiences with an AI interviewer, and turn them into your own letter of support for his candidacy for Board Member &amp; CEO of Burning Man Project.</p>
+<p>There's nothing to prepare. Type naturally or use your phone's keyboard microphone to dictate. You can skip questions, stop whenever you like, and edit the letter before sending.</p>
+<p class="muted">Your answers are sent to OpenAI for AI processing. This site does not save interviews in a database or automatically send them to the organizers or selection committee. Provider data retention policies may apply. Avoid confidential or sensitive details you do not wish to share. Refreshing or closing the page clears your current interview. This is not an official Burning Man Project website.</p>
+<label for="code">Invitation code</label><input id="code" type="password" autocomplete="off" maxlength="200">
+<label class="consent"><input type="checkbox" id="consent">I understand that I am speaking with AI and consent to processing my responses for this interview.</label>
+<button id="start">Begin my interview</button><div class="status" id="welcomeStatus" role="status"></div>
+</section>
+<section id="interview" hidden>
+<p class="eyebrow">Your story</p><h2>Tell me about Poppins.</h2>
+<p class="muted">Use the microphone on your keyboard if you prefer speaking. Share as much or as little as you like.</p>
+<div id="log" role="log" aria-live="polite"></div>
+<label for="answer">Your response</label><textarea id="answer" rows="5" maxlength="12000" placeholder="Write or dictate your answer…"></textarea>
+<div class="actions"><button id="send">Send answer</button><button class="secondary" id="skip">Skip question</button><button class="secondary" id="generate">Create my testimonial</button></div>
+<div id="status" class="status" role="status"></div>
+</section>
+<section id="review" hidden>
+<p class="eyebrow">Your words, your recommendation</p><h2>Your testimonial</h2>
+<p>Read carefully. Make sure it accurately reflects your experiences and opinions. Edit anything you want.</p>
+<p class="muted">To: executivesearch@burningman.org<br>Subject: Personal recommendation — Nathan Altman (Mary A. Poppins)</p>
+<label for="email">Email body</label><textarea id="email" rows="18"></textarea>
+<label class="consent"><input id="approve" type="checkbox">I have reviewed this letter and it reflects my own experiences and views.</label>
+<div class="actions"><button id="copy" disabled>Copy letter</button><button id="mail" disabled>Open email app</button></div>
+<label for="revision">Ask for changes (optional)</label><textarea id="revision" rows="3" maxlength="12000" placeholder="Make it more concise, include this additional memory…"></textarea>
+<div class="actions"><button id="revise">Revise letter</button><button class="secondary" id="continue">Continue interview</button></div>
+<div id="reviewStatus" class="status" role="status"></div>
+</section>
+<footer class="muted">Independent community initiative · No automatic submission<br><button id="reset" class="secondary">Clear interview and start over</button></footer>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+let messages=[],code='',busy=false;
+const opening="Tell me a little about how you first met Nathan and what your relationship with him has been like over the years.";
+function status(id,t){$(id).textContent=t}
+function show(id){for(const s of ['welcome','interview','review'])$(s).hidden=s!==id;window.scrollTo(0,0)}
+function lock(v){busy=v;for(const id of ['send','skip','generate','revise','continue','reset'])$(id).disabled=v;approval()}
+function approval(){const disabled=busy||!$('approve').checked||!$('email').value.trim();$('copy').disabled=disabled;$('mail').disabled=disabled}
+function add(role,content){messages.push({role,content});const item=document.createElement('div');item.className='bubble '+role;const label=document.createElement('div');label.className='role';label.textContent=role==='user'?'You':'Interviewer';const text=document.createElement('div');text.textContent=content;item.append(label,text);$('log').append(item);item.scrollIntoView({block:'nearest'})}
+async function api(mode,extra={}){const r=await fetch('/api/interview',{method:'POST',headers:{'Content-Type':'application/json','x-site-code':code},body:JSON.stringify({mode,messages,...extra})});const data=await r.json().catch(()=>({}));if(!r.ok||!data.text)throw new Error(data.error||'Connection failed. Please retry.');return data.text}
+$('start').onclick=()=>{if(!$('consent').checked)return status('welcomeStatus','Please confirm your consent.');code=$('code').value.trim();if(!code)return status('welcomeStatus','Enter your invitation code.');$('code').value='';show('interview');add('assistant',opening);$('answer').focus()};
+async function turn(text){if(busy||!text.trim())return;lock(true);status('status','Considering your answer…');add('user',text);try{add('assistant',await api('interview'));$('answer').value='';status('status','')}catch(e){messages.pop();$('log').lastElementChild.remove();status('status',e.message)}finally{lock(false);$('answer').focus()}}
+$('send').onclick=()=>turn($('answer').value.trim());$('skip').onclick=()=>{if($('answer').value.trim()&&!confirm('Skip this question and discard the unsent answer?'))return;turn('I would prefer to skip this question.')};
+$('answer').addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();$('send').click()}});
+async function generate(revision=''){if(busy)return;if(!messages.some(m=>m.role==='user'&&m.content!=='I would prefer to skip this question.'))return status('status','Share an experience before generating your letter.');lock(true);const target=$('review').hidden?'status':'reviewStatus';const previous=$('email').value;try{status(target,'Reviewing your experiences…');const brief=await api('analyze',{revision});status(target,'Composing your personal testimonial…');const draft=await api('draft',{brief,draft:previous,revision});status(target,'Checking the letter against your interview…');const final=await api('verify',{brief,draft,revision});$('email').value=final;$('approve').checked=false;$('revision').value='';status(target,'');status('reviewStatus','');show('review')}catch(e){status(target,e.message)}finally{lock(false)}}
+$('generate').onclick=()=>{if($('answer').value.trim())return status('status','Send your current answer before generating the letter.');generate()};$('revise').onclick=()=>{const r=$('revision').value.trim();if(!r)return status('reviewStatus','Tell the interviewer what to change.');if(r.length>12000)return;add('user','For my testimonial, I would like to add or change the following: '+r);generate(r)};
+$('continue').onclick=()=>{show('interview');$('answer').focus()};$('approve').onchange=approval;$('email').oninput=()=>{$('approve').checked=false;approval()};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('email').value);status('reviewStatus','Letter copied.')}catch{status('reviewStatus','Select the email body and copy it manually.')}};
+$('mail').onclick=()=>{window.location.href='mailto:executivesearch@burningman.org?subject='+encodeURIComponent('Personal recommendation — Nathan Altman (Mary A. Poppins)')+'&body='+encodeURIComponent($('email').value)};
+$('reset').onclick=()=>{if(confirm('Clear your current interview and letter? This cannot be undone.'))location.reload()};
+</script>
+</body></html>
