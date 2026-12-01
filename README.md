@@ -39,3 +39,17 @@ Accepted overrides: `low`, `medium`, `high`, `xhigh`, `max` (subject to selected
 ## Refresh recovery and signatures
 
 The participant enters their own name, optional title or affiliation, and closing independently of the AI-generated email body. The app requires a name and affirmative review before enabling copy or mailto; this is self-attestation, not identity verification. Approval resets after refresh or editing. Browser autosave is tab- and origin-specific; it does not synchronize between devices or domains. Test by refreshing mid-interview, with an unsent answer, and on the review screen. Check that Clear interview removes the session, failed requests preserve unsent text, and the invitation code is not persisted. If refreshed during an AI request, the last completed step is restored and the request may need retrying.
+
+## Optional private contact requests
+
+The homepage includes an invitation-gated form for requesting an offline discussion. It sends only the participant's optional name, email and optional note to the operator; it does not include interview data, does not call OpenAI and does not save contact requests in browser sessionStorage or an application database. Contact requests are sent through Resend and retained by the email provider and receiving mailbox according to their policies.
+
+Create a Resend account, verify a sending domain (a subdomain such as mail.spoonfulofpoppinz.com works), and create a sending-only API key scoped to that domain. Add the following server-side Vercel environment variables:
+
+| Variable | Type | Purpose |
+| --- | --- | --- |
+| RESEND_API_KEY | Secret | Resend sending credential |
+| CONTACT_TO_EMAIL | Secret | Operator's private receiving email |
+| CONTACT_FROM_EMAIL | Config | Sender on verified Resend domain, e.g. A Spoonful of Poppinz <notifications@mail.spoonfulofpoppinz.com> |
+
+Redeploy after configuration. The existing SITE_CODE protects the endpoint. It accepts only a fixed recipient and subject, validates inputs, limits request size and has a best-effort in-memory per-IP limit of 3 requests per hour (not a distributed quota). Do not expose secrets in frontend code, logs or Git. If mail credentials are absent, the form reports that requests are unavailable and suggests contacting the inviter. Test a request with fictional contact details before sharing. For responses, use a dedicated alias or mailbox if the operator wishes to keep their personal address private. The provider accepting an email is not proof that it reached the inbox.
