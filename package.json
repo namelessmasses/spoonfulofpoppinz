@@ -1,0 +1,10 @@
+{
+  "name": "spoonfulofpoppinz",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Private invitation-only community testimonial interview application",
+  "dependencies": {
+    "@aws-sdk/client-sesv2": "3.1181.0",
+    "@vercel/oidc-aws-credentials-provider": "3.3.22"
+  }
+}
