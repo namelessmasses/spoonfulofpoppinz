@@ -24,7 +24,7 @@ Resources:
     Properties:
       Url: https://oidc.vercel.com/ngarimu-llc
       ClientIdList:
-        - https://vercel.com/ngarimu-llc
+        - sts.amazonaws.com
       Tags:
         - Key: Application
           Value: spoonfulofpoppinz
@@ -51,7 +51,7 @@ Resources:
               - sts:AssumeRoleWithWebIdentity
             Condition:
               StringEquals:
-                oidc.vercel.com/ngarimu-llc:aud: https://vercel.com/ngarimu-llc
+                oidc.vercel.com/ngarimu-llc:aud: sts.amazonaws.com
                 oidc.vercel.com/ngarimu-llc:sub: owner:ngarimu-llc:project:spoonfulofpoppinz:environment:production
       Policies:
         - PolicyName: SendOnlyFromSpoonfulToPrivateInbox
