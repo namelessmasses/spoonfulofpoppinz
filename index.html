@@ -24,7 +24,7 @@
 <li>No use of your conversations for AI model training.</li>
 <li>No automatic sharing with the organizers or selection committee.</li>
 </ul>
-<p>Your interview and testimonial are temporarily saved within your browser tab, not on our application's server or in a database. Refreshing preserves your progress. Closing the tab normally clears your session, although some browsers may restore it. You can erase it at any time by selecting <strong>Clear interview and start over</strong>. Your invitation code is not saved.</p>
+<p>Your interview and testimonial are temporarily saved within your browser tab, not on our application's server or in a database. Refreshing preserves your progress. Closing the tab normally clears your session, although some browsers may restore it. You can erase it at any time by selecting <strong>Clear interview and start over</strong>. Your invitation code is not saved. When individual invitations are enabled, we retain only anonymous invitation and usage records (hashed codes, expiry, redemption status and request counts) to prevent reuse and control costs. No names, contact details, stories or letters are kept in the invitation registry.</p>
 <p>We have explicitly disabled optional model-training data sharing with OpenAI and Vercel, and AI conversation logging and response storage with OpenAI. Your responses are sent securely to OpenAI for processing. Standard infrastructure logging and provider safety-related retention policies may still apply. <a href="https://platform.openai.com/docs/guides/your-data" target="_blank" rel="noopener noreferrer">OpenAI data privacy details.</a></p>
 <h3 style="font-size:17px;margin:18px 0 6px">Questions about your privacy?</h3>
 <p>The creator of this site is happy to speak with anyone who has concerns, including arranging a video call with screen sharing to walk through the Vercel and OpenAI privacy settings and explain how your information is handled.</p>
@@ -41,7 +41,7 @@
 <p><strong>Your stories. Your words. Your decision to share.</strong></p>
 <p class="muted">This is an independent community initiative, not an official Burning Man Project website.</p>
 </section>
-<section class="interview-start" aria-labelledby="interview-start-heading"><p class="eyebrow">Ready to share your story?</p><h2 id="interview-start-heading">Begin your interview</h2><p>Enter your invitation code below to start the AI interview. You do not need to submit an offline discussion request.</p><label for="code">Your interview invitation code</label><input id="code" type="password" autocomplete="off" maxlength="200">
+<section class="interview-start" aria-labelledby="interview-start-heading"><p class="eyebrow">Ready to share your story?</p><h2 id="interview-start-heading">Begin your interview</h2><p>Enter your invitation code below to start the AI interview. You do not need to submit an offline discussion request. Individual invitations are for one browser session and expire after 48 hours once redeemed.</p><label for="code">Your interview invitation code</label><input id="code" type="password" autocomplete="off" maxlength="200">
 <label class="consent"><input type="checkbox" id="consent">I understand that I am speaking with AI and consent to processing my responses for this interview.</label>
 <button id="start">Begin my interview</button><div class="status" id="welcomeStatus" role="status"></div>
 </section>
@@ -78,13 +78,18 @@
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
+const bindingKey='spoonful-session-binding-v1';
+let sessionBinding='';
+try{sessionBinding=sessionStorage.getItem(bindingKey)||''}catch{}
+if(!/^[a-f0-9]{64}$/.test(sessionBinding)){sessionBinding=Array.from(crypto.getRandomValues(new Uint8Array(32)),b=>b.toString(16).padStart(2,'0')).join('');try{sessionStorage.setItem(bindingKey,sessionBinding)}catch{}}
+async function redeem(invite){const r=await fetch('/api/invitations',{method:'POST',headers:{'Content-Type':'application/json','x-site-code':invite,'x-interview-session':sessionBinding},body:JSON.stringify({action:'redeem'})});const data=await r.json().catch(()=>({}));if(!r.ok||!data.ok)throw Error(data.error||'Unable to start your interview. Please retry.');}
 $('contactForm').addEventListener('submit',async e=>{
   e.preventDefault();
   if($('contactSend').disabled)return;
   const status=$('contactStatus');
   $('contactSend').disabled=true;status.textContent='Sending your request…';
   try{
-    const r=await fetch('/api/contact',{method:'POST',headers:{'Content-Type':'application/json','x-site-code':$('contactCode').value.trim()},body:JSON.stringify({name:$('contactName').value,email:$('contactEmail').value,message:$('contactMessage').value,consent:$('contactConsent').checked})});
+    const r=await fetch('/api/contact',{method:'POST',headers:{'Content-Type':'application/json','x-site-code':$('contactCode').value.trim(),'x-interview-session':sessionBinding},body:JSON.stringify({name:$('contactName').value,email:$('contactEmail').value,message:$('contactMessage').value,consent:$('contactConsent').checked})});
     const data=await r.json().catch(()=>({}));
     if(!r.ok||!data.ok)throw Error(data.error||'Unable to send your request. Please try again.');
     $('contactForm').reset();status.textContent='Your request has been accepted for delivery. The site creator can contact you using the address you provided.';
@@ -97,7 +102,7 @@ const storageKey='spoonful-interview-v1';
 const savedFields=['answer','email','closing','signName','signDetails','revision'];
 function save(){if(screen==='welcome')return;try{sessionStorage.setItem(storageKey,JSON.stringify({screen,messages,fields:Object.fromEntries(savedFields.map(id=>[id,$(id).value]))}));}catch{$('saveNotice').hidden=false;$('saveNotice').textContent='Browser autosave is unavailable. Keep this tab open and copy your draft before leaving.';}}
 function readyForAI(){if(code)return true;$('resumeAuth').hidden=false;$('resumeCode').focus();return false;}
-$('unlock').onclick=()=>{const entered=$('resumeCode').value.trim();if(!entered)return status('resumeStatus','Enter your invitation code.');code=entered;$('resumeCode').value='';$('resumeAuth').hidden=true;status('resumeStatus','');};
+$('unlock').onclick=async()=>{const entered=$('resumeCode').value.trim();if(!entered)return status('resumeStatus','Enter your invitation code.');$('unlock').disabled=true;status('resumeStatus','Checking your invitation…');try{await redeem(entered);code=entered;$('resumeCode').value='';$('resumeAuth').hidden=true;status('resumeStatus','');}catch(e){status('resumeStatus',e.message)}finally{$('unlock').disabled=false}};
 for(const id of savedFields)$(id).addEventListener('input',save);
 const opening="Tell me a little about how you first met Nathan and what your relationship with him has been like over the years.";
 function status(id,t){$(id).textContent=t}
@@ -110,8 +115,8 @@ for(const id of ['closing','signName','signDetails'])$(id).addEventListener('inp
 approval();
 function renderMessage(role,content){const item=document.createElement('div');item.className='bubble '+role;const label=document.createElement('div');label.className='role';label.textContent=role==='user'?'You':'Interviewer';const text=document.createElement('div');text.textContent=content;item.append(label,text);$('log').append(item);item.scrollIntoView({block:'nearest'})}
 function add(role,content){messages.push({role,content});renderMessage(role,content)}
-async function api(mode,extra={}){const r=await fetch('/api/interview',{method:'POST',headers:{'Content-Type':'application/json','x-site-code':code},body:JSON.stringify({mode,messages,...extra})});const data=await r.json().catch(()=>({}));if(r.status===401){code='';$('resumeAuth').hidden=false;}if(!r.ok||!data.text)throw new Error(data.error||'Connection failed. Please retry.');return data.text}
-$('start').onclick=()=>{if(!$('consent').checked)return status('welcomeStatus','Please confirm your consent.');code=$('code').value.trim();if(!code)return status('welcomeStatus','Enter your invitation code.');$('code').value='';show('interview');add('assistant',opening);save();$('answer').focus()};
+async function api(mode,extra={}){const r=await fetch('/api/interview',{method:'POST',headers:{'Content-Type':'application/json','x-site-code':code,'x-interview-session':sessionBinding},body:JSON.stringify({mode,messages,...extra})});const data=await r.json().catch(()=>({}));if(r.status===401){code='';$('resumeAuth').hidden=false;}if(!r.ok||!data.text)throw new Error(data.error||'Connection failed. Please retry.');return data.text}
+$('start').onclick=async()=>{if(!$('consent').checked)return status('welcomeStatus','Please confirm your consent.');const entered=$('code').value.trim();if(!entered)return status('welcomeStatus','Enter your invitation code.');$('start').disabled=true;status('welcomeStatus','Checking your invitation…');try{await redeem(entered);code=entered;$('code').value='';status('welcomeStatus','');show('interview');add('assistant',opening);save();$('answer').focus()}catch(e){status('welcomeStatus',e.message)}finally{$('start').disabled=false}};
 async function turn(text){if(busy||!text.trim()||!readyForAI())return;save();lock(true);status('status','Considering your answer…');renderMessage('user',text);try{const reply=await api('interview',{messages:[...messages,{role:'user',content:text}]});messages.push({role:'user',content:text});add('assistant',reply);$('answer').value='';save();status('status','')}catch(e){$('log').lastElementChild.remove();status('status',e.message)}finally{lock(false);if(code)$('answer').focus()}}
 $('send').onclick=()=>turn($('answer').value.trim());$('skip').onclick=()=>{if($('answer').value.trim()&&!confirm('Skip this question and discard the unsent answer?'))return;turn('I would prefer to skip this question.')};
 $('answer').addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();$('send').click()}});
@@ -120,7 +125,7 @@ $('generate').onclick=()=>{if($('answer').value.trim())return status('status','S
 $('continue').onclick=()=>{show('interview');$('answer').focus()};$('approve').onchange=approval;$('email').oninput=()=>{$('approve').checked=false;approval()};
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(signedLetter());status('reviewStatus','Letter copied.')}catch{status('reviewStatus','Copy the email body and signature preview manually.')}};
 $('mail').onclick=()=>{window.location.href='mailto:executivesearch@burningman.org?subject='+encodeURIComponent('Personal recommendation — Nathan Altman (Mary A. Poppins)')+'&body='+encodeURIComponent(signedLetter())};
-$('reset').onclick=()=>{if(confirm('Clear your current interview and letter? This cannot be undone.')){try{sessionStorage.removeItem(storageKey)}catch{}location.reload()}};
+$('reset').onclick=()=>{if(confirm('Clear your current interview and letter? This cannot be undone. If you have redeemed a single-use invitation, you will need a new code to start over.')){try{sessionStorage.removeItem(storageKey);sessionStorage.removeItem(bindingKey)}catch{}location.reload()}};
 try{const data=JSON.parse(sessionStorage.getItem(storageKey)||'null');if(data&&['interview','review'].includes(data.screen)&&Array.isArray(data.messages)&&data.messages.every(m=>m&&['user','assistant'].includes(m.role)&&typeof m.content==='string')){messages=data.messages;for(const id of savedFields)if(typeof data.fields?.[id]==='string')$(id).value=data.fields[id];for(const m of messages)renderMessage(m.role,m.content);$('consent').checked=true;$('approve').checked=false;if(!messages.length)add('assistant',opening);show(data.screen);approval();$('saveNotice').hidden=false;$('saveNotice').textContent='Your interview was restored from this tab. Re-enter your invitation code to continue with AI.';}}catch{$('saveNotice').hidden=false;$('saveNotice').textContent='Unable to restore your previous session.';}
 </script>
 </body></html>
