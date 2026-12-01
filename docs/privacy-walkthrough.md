@@ -19,22 +19,48 @@ I'm happy to show the code and settings. Your stories belong to you.
 
 ## 2. Data flow and retention
 
-```text
-Participant's browser (sessionStorage)
-  | HTTPS, invitation code + random session token + current AI request
-  v
-Vercel function --> Upstash Redis (hashed invitation/session IDs, counters)
-  |
-  | HTTPS, conversation context and editorial materials; store:false
-  v
-OpenAI Responses API --> Vercel --> browser
+### Interview and editorial processing
 
-Separate optional contact form --> Vercel --> AWS STS/OIDC --> SES --> operator inbox
-                                    |                         |
-                                    +--> Redis spam counters  +--> delivery-failure events
-
-Approved letter --> clipboard or participant's own email application --> chosen recipient
+```mermaid
+flowchart TD
+    B["Participant's browser"] <-->|"Temporary tab-local storage"| S["sessionStorage<br/>Transcript, draft, signature fields"]
+    B -->|"HTTPS: submitted conversation and access credentials"| V["Vercel application function"]
+    V <-->|"Hashed identifiers, authorization and counters"| R[("Upstash Redis<br/>No interview archive")]
+    V -->|"Conversation and editorial context; store: false"| O["OpenAI Responses API"]
+    O -->|"AI-generated response"| V
+    V -->|"HTTPS: response"| B
 ```
+
+The registry receives access-control metadata, not the conversation. OpenAI processes submitted content under its applicable data policies.
+
+### Optional private contact request
+
+```mermaid
+flowchart TD
+    C["Participant's contact form"] -->|"HTTPS: voluntarily supplied contact details and note"| F["Vercel contact function"]
+    F <-->|"Pseudonymous abuse-prevention counters"| R[("Upstash Redis")]
+    F <-->|"OIDC exchange for temporary credentials"| T["AWS STS"]
+    F -->|"Authorized email request"| E["Amazon SES"]
+    E -->|"Contact email"| I["Operator's private inbox"]
+    E -.->|"Applicable delivery-failure metadata"| N["Email event notifications"]
+```
+
+The contact form is independent of the interview. Interview content is not attached, and the contact request does not call OpenAI.
+
+### Participant-controlled testimonial delivery
+
+```mermaid
+flowchart TD
+    D["Draft in browser tab"] --> P["Participant edits, signs and reviews"]
+    P --> Q{"Choose what to do"}
+    Q -->|"Copy"| C["Clipboard"]
+    Q -->|"Open email"| M["Participant's email application"]
+    Q -->|"Do not share"| X["Keep or clear local draft"]
+    C -->|"Participant chooses where to paste"| M
+    M -->|"Only if participant sends"| R["Chosen recipient"]
+```
+
+The site does not automatically send testimonials. Once copied or sent, additional copies are outside the application's local deletion controls.
 
 | Data | Location and lifecycle |
 |---|---|
