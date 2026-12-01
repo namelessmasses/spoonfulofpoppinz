@@ -15,7 +15,7 @@ Parameters:
   SenderAddress:
     Type: String
     Default: notifications@spoonfulofpoppinz.com
-    AllowedPattern: '^[^@]+@ngarimu\.com$'
+    AllowedPattern: '^[^@]+@spoonfulofpoppinz\.com$'
     Description: Must be an address under the verified spoonfulofpoppinz.com SES identity.
 
 Resources:
@@ -54,7 +54,7 @@ Resources:
                 oidc.vercel.com/ngarimu-llc:aud: https://vercel.com/ngarimu-llc
                 oidc.vercel.com/ngarimu-llc:sub: owner:ngarimu-llc:project:spoonfulofpoppinz:environment:production
       Policies:
-        - PolicyName: SendOnlyFromNgarimuToPrivateInbox
+        - PolicyName: SendOnlyFromSpoonfulToPrivateInbox
           PolicyDocument:
             Version: '2012-10-17'
             Statement:
@@ -63,7 +63,7 @@ Resources:
                 Action:
                   - ses:SendEmail
                 Resource:
-                  - !Sub arn:${AWS::Partition}:ses:${AWS::Region}:${AWS::AccountId}:identity/ngarimu.com
+                  - !Sub arn:${AWS::Partition}:ses:${AWS::Region}:${AWS::AccountId}:identity/spoonfulofpoppinz.com
                 Condition:
                   StringEquals:
                     ses:FromAddress: !Ref SenderAddress
