@@ -1,4 +1,6 @@
 import {createHmac} from 'node:crypto';
+import {SESv2Client, SendEmailCommand} from '@aws-sdk/client-sesv2';
+import {awsCredentialsProvider} from '@vercel/oidc-aws-credentials-provider';
 
 // Separate from interviews: only short-lived pseudonymous abuse counters.
 const reserveScript = `
@@ -30,8 +32,9 @@ const reply = (status,body) => Response.json(body,{status,headers:{'Cache-Contro
 export default {
   async fetch(request){
     if(request.method!=='POST')return reply(405,{error:'POST required.'});
-    const key=process.env.RESEND_API_KEY, to=process.env.CONTACT_TO_EMAIL, from=process.env.CONTACT_FROM_EMAIL;
-    if(!key||!to||!from)return reply(503,{error:'Private contact requests are not available yet. Please ask your inviter to put you in touch.'});
+    const roleArn=process.env.AWS_ROLE_ARN, region=process.env.AWS_REGION, to=process.env.CONTACT_TO_EMAIL, from=process.env.CONTACT_FROM_EMAIL;
+    const key=process.env.INVITATIONS_KV_REST_API_TOKEN;
+    if(process.env.VERCEL_ENV!=='production'||!roleArn||!region||!key||!to||!from)return reply(503,{error:'Private contact requests are not available yet. Please ask your inviter to put you in touch.'});
     try {
       const raw=await request.text();
       if(raw.length>16000)return reply(413,{error:'Request is too long.'});
@@ -43,8 +46,17 @@ export default {
       let allowed;
       try{allowed=await reserveContact(request,key)}catch{return reply(503,{error:'Private contact requests are temporarily unavailable. Please ask your inviter to put you in touch.'})}
       if(!allowed)return reply(429,{error:'Private contact request limit reached. Please try again later or ask your inviter to put you in touch.'});
-      const result=await fetch('https://api.resend.com/emails',{method:'POST',headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},body:JSON.stringify({from,to:[to],subject:'A Spoonful of Poppinz — private discussion request',text:'A participant requested an offline discussion.\n\nName: '+(name||'Not provided')+'\nContact email: '+email+'\n\nOptional note:\n'+(message||'No note provided')+'\n\nNo interview or testimonial data was attached.'}),signal:AbortSignal.timeout(15000)});
-      if(!result.ok)return reply(502,{error:'Unable to send the request. Please try again later or contact your inviter.'});
+      let client;
+      try{
+        client=new SESv2Client({region,credentials:awsCredentialsProvider({roleArn,clientConfig:{region,maxAttempts:1}}),maxAttempts:1});
+        const result=await client.send(new SendEmailCommand({
+          FromEmailAddress:'A Spoonful of Poppinz <'+from+'>',
+          Destination:{ToAddresses:[to]},
+          Content:{Simple:{Subject:{Data:'A Spoonful of Poppinz — private discussion request',Charset:'UTF-8'},Body:{Text:{Data:'A participant requested an offline discussion.\n\nName: '+(name||'Not provided')+'\nContact email: '+email+'\n\nOptional note:\n'+(message||'No note provided')+'\n\nNo interview or testimonial data was attached.',Charset:'UTF-8'}}}}
+        }),{abortSignal:AbortSignal.timeout(15000)});
+        if(!result.MessageId)return reply(502,{error:'Unable to send the request. Please try again later or contact your inviter.'});
+      }catch{return reply(502,{error:'Unable to send the request. Please try again later or contact your inviter.'})}
+      finally{client?.destroy()}
       return reply(200,{ok:true});
     }catch{return reply(400,{error:'Unable to complete the request. Please try again.'})}
   }
