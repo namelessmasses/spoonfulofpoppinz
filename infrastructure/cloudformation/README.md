@@ -2,7 +2,7 @@
 
 This stack grants the production Vercel deployment permission to send the site's offline-discussion notification through the existing Amazon SES account. Hosting remains on Vercel. This is not a CloudFront migration.
 
-**Status:** The template has passed AWS CloudFormation `ValidateTemplate` in `us-west-2`; it has not been deployed. Do not treat SES delivery as operational until the stack is created, the Vercel function is migrated from Resend to SES/OIDC, and an end-to-end email test succeeds.
+**Status:** The stack reached `CREATE_COMPLETE` in `us-west-2` on December 1, 2026. The deployed role and policy were inspected, production variables configured, and the SES/OIDC backend committed. End-to-end email delivery is not yet verified.
 
 ## Confirmed account configuration
 
@@ -69,7 +69,7 @@ The role trust is limited to the production Vercel project. Its SES permission i
 
 ## Vercel configuration after the application code is migrated
 
-The SES backend change is not yet implemented. Once the application uses the Vercel OIDC credentials provider and AWS SDK for SES, configure these **Production-only** Vercel environment variables:
+The application uses the Vercel OIDC credentials provider and AWS SES v2 SDK. These **Production-only** Vercel environment variables are configured:
 
 | Variable | Value | Vercel type |
 | --- | --- | --- |
@@ -78,17 +78,17 @@ The SES backend change is not yet implemented. Once the application uses the Ver
 | `CONTACT_FROM_EMAIL` | `contact-request@spoonfulofpoppinz.com` (must match the CloudFormation parameter) | Config |
 | `CONTACT_TO_EMAIL` | Same recipient entered as `ContactRecipientEmail` | Secret |
 
-Do not create `AWS_ACCESS_KEY_ID` or `AWS_SECRET_ACCESS_KEY`. The intended integration uses short-lived credentials obtained through Vercel OIDC. Do not remove or replace the existing Resend code/variables until the SES implementation has been deployed and verified. The current `api/contact.mjs` still calls Resend.
+Do not create `AWS_ACCESS_KEY_ID` or `AWS_SECRET_ACCESS_KEY`. The intended integration uses short-lived credentials obtained through Vercel OIDC. The contact backend no longer calls Resend.
 
 The IAM trust policy is production-only. Do not expect preview or development deployments to send via this role. Use a separate, deliberately scoped test role/stack if non-production email testing is required.
 
 ## Verification checklist
 
-- [ ] Stack status is `CREATE_COMPLETE`.
-- [ ] OIDC provider URL and client ID match the Vercel team issuer and audience.
-- [ ] Role trust subject is restricted to the intended production project.
-- [ ] IAM policy has only `ses:SendEmail` and the intended identity/from/recipient conditions.
-- [ ] Vercel Production environment variables match the stack outputs and parameters.
+- [x] Stack status is `CREATE_COMPLETE`.
+- [x] OIDC provider URL and client ID match the Vercel team issuer and audience.
+- [x] Role trust subject is restricted to the intended production project.
+- [x] IAM policy has only `ses:SendEmail` and the intended identity/from/recipient conditions.
+- [x] Vercel Production environment variables match the stack outputs and parameters.
 - [ ] The contact function obtains temporary AWS credentials via OIDC (no long-lived AWS keys).
 - [ ] A test offline-discussion request is accepted and the message arrives at the intended inbox.
 - [ ] The email contains only the participant's optional name, reply address and optional note; no interview or testimonial content.
