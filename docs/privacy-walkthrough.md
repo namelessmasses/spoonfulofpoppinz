@@ -76,6 +76,40 @@ The site does not automatically send testimonials. Once copied or sent, addition
 | Operational logs | Application interview handler does not deliberately log transcript content. Contact delivery errors log stage, error classification, request ID and a best-effort redacted provider error message. Provider metadata and policies are separate. |
 | Sent testimonial | The user approves and copies or opens an email draft; sending occurs outside the site. Clipboard, mail client, sent mail and recipient copies are outside our deletion controls. |
 
+### What is request metadata?
+
+Request metadata describes a request and its handling rather than the story or letter submitted in its body. Infrastructure providers may collect this information for security, abuse prevention, diagnostics, reliability and billing.
+
+| Metadata | Illustrative example |
+|---|---|
+| Source IP address | Public internet address associated with a connection |
+| Request timestamp | Date and time a request was received |
+| HTTP method and endpoint | `POST /api/interview` |
+| Response status | `200 OK` or `429 Too Many Requests` |
+| User agent | Browser version and operating system |
+| Approximate geographic location | Country, region or city inferred from an IP address |
+| Network information | Internet service provider or network operator |
+| Processing duration | Time taken to complete a request |
+| Request and response sizes | Number of bytes transferred |
+| Request identifier | Identifier assigned for diagnostics |
+| AI resource usage | Model, input/output token counts and processing time |
+| Infrastructure information | Processing region, deployment version and function invoked |
+
+Examples by provider:
+
+| Provider | Potential operational metadata |
+|---|---|
+| Vercel | Request paths, timestamps, network information, user agents, processing region, response status, execution duration and deployment identifiers |
+| OpenAI | API project identifier, model usage, token counts, request identifiers and safety-related information |
+| Upstash | Database operation statistics, connection information, request counts and execution metrics |
+| Amazon SES (optional contact form only) | Email message identifiers, sender and recipient addresses, delivery status, timestamps and failure information |
+
+These are illustrative categories, not a verified inventory of fields actually retained by each provider or a guarantee about their retention periods. See [Vercel runtime logs](https://vercel.com/docs/logs/runtime), [OpenAI API data controls](https://developers.openai.com/api/docs/guides/your-data) and [Amazon SES event contents](https://docs.aws.amazon.com/ses/latest/dg/event-publishing-retrieving-sns-contents.html).
+
+**Metadata is not necessarily anonymous.** IP addresses, timestamps and request patterns can potentially be correlated to identify a person or infer activity. Request headers can also contain sensitive credentials, and URLs may contain sensitive information. Never expose unredacted request headers or network traces during a screen share.
+
+The application does not use operational metadata for advertising, behavioral profiling or visitor tracking. Network-derived information is used for abuse prevention. Provider safety-related retention is a separate issue: OpenAI's standard abuse-monitoring logs may include actual prompts and responses, not just metadata.
+
 ## 3. Community FAQ
 
 **Do you use cookies?** No application cookies, including tracking or advertising cookies. We use `sessionStorage` instead. Vercel may issue functional security cookies on protected URLs. Inspect the custom-domain site in a clean browser to confirm what is actually set there.
