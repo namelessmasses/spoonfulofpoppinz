@@ -114,14 +114,14 @@ AWS inspection confirmed:
 
 - AWS account: `732160176752`.
 - SES region: `us-west-2`.
-- Verified SES domain identity: `spoonfulofpoppinz.com`; sending is enabled, DKIM signing is successful, and custom MAIL FROM `mail.spoonfulofpoppinz.com` is successful.
+- Verified SES domain identity: `spoonfulofpoppinz.com`; sending is enabled, DKIM signing is successful, and custom MAIL FROM `mail.spoonfulofpoppinz.com` is successful. The identity is associated with configuration set `ses-config-set-basic-default`.
 - SES production sending is enabled, with a 50,000-message daily quota and 14 messages/second at the time of inspection.
 - Selected sender: `contact-request@spoonfulofpoppinz.com`.
 - Vercel project OIDC token generation is enabled in Team issuer mode for the `ngarimu-llc` team.
 
 CloudFormation template: [`infrastructure/cloudformation/spoonfulofpoppinz-vercel-ses.yaml`](infrastructure/cloudformation/spoonfulofpoppinz-vercel-ses.yaml).
 
-Deployed stack: `spoonfulofpoppinz-vercel-ses` in `us-west-2`. It creates the team-specific Vercel OIDC provider and a production-only IAM role named `spoonfulofpoppinz-vercel-ses-production`. The role is restricted to the `spoonfulofpoppinz` production deployment, the verified `spoonfulofpoppinz.com` SES identity, the configured sender and the operator's recipient address. The stack has reached `CREATE_COMPLETE`; the deployed IAM trust and SES permission policies were inspected.
+Deployed stack: `spoonfulofpoppinz-vercel-ses` in `us-west-2`. It creates the team-specific Vercel OIDC provider and a production-only IAM role named `spoonfulofpoppinz-vercel-ses-production`. The role is restricted to the `spoonfulofpoppinz` production deployment, the verified `spoonfulofpoppinz.com` SES identity and its associated `ses-config-set-basic-default` configuration set, the configured sender and the operator's recipient address. The stack has reached `CREATE_COMPLETE`; the deployed IAM trust and SES permission policies were inspected.
 
 The stack parameters are:
 - `ContactFromAddress`: defaults to `contact-request@spoonfulofpoppinz.com`.
