@@ -26,7 +26,17 @@
 <p>Your interview and testimonial are temporarily saved within your browser tab, not on our application's server or in a database. Refreshing preserves your progress. Closing the tab normally clears your session, although some browsers may restore it. You can erase it at any time by selecting <strong>Clear interview and start over</strong>. Your invitation code is not saved.</p>
 <p>We have explicitly disabled optional model-training data sharing with OpenAI and Vercel, and AI conversation logging and response storage with OpenAI. Your responses are sent securely to OpenAI for processing. Standard infrastructure logging and provider safety-related retention policies may still apply. <a href="https://platform.openai.com/docs/guides/your-data" target="_blank" rel="noopener noreferrer">OpenAI data privacy details.</a></p>
 <h3 style="font-size:17px;margin:18px 0 6px">Questions about your privacy?</h3>
-<p>The creator of this site is happy to speak with anyone who has concerns, including arranging a video call with screen sharing to walk through the Vercel and OpenAI privacy settings and explain how your information is handled. Please ask the person who shared this invitation to put you in touch.</p>
+<p>The creator of this site is happy to speak with anyone who has concerns, including arranging a video call with screen sharing to walk through the Vercel and OpenAI privacy settings and explain how your information is handled.</p>
+<details style="margin:14px 0"><summary style="cursor:pointer;font-weight:600;color:#404d41">Request an offline discussion</summary>
+<form id="contactForm" style="margin-top:14px">
+<p class="muted">This is a separate, optional request. Your contact details and any note you choose to include will be emailed to the site creator through our email delivery provider and retained in their inbox. Your interview and testimonial will not be attached.</p>
+<label for="contactName">Name (optional)</label><input id="contactName" maxlength="120" autocomplete="name">
+<label for="contactEmail">Your email address</label><input id="contactEmail" type="email" maxlength="254" autocomplete="email" required>
+<label for="contactMessage">What would you like to discuss? (optional)</label><textarea id="contactMessage" rows="3" maxlength="1500" placeholder="Privacy, a video walkthrough, or another question…"></textarea>
+<label for="contactCode">Invitation code</label><input id="contactCode" type="password" autocomplete="off" maxlength="200" required>
+<label class="consent"><input id="contactConsent" type="checkbox" required>I agree to share these contact details and my optional note with the site creator so they can respond.</label>
+<button id="contactSend" type="submit">Send private request</button><div id="contactStatus" class="status" role="status"></div>
+</form></details>
 <p><strong>Your stories. Your words. Your decision to share.</strong></p>
 <p class="muted">This is an independent community initiative, not an official Burning Man Project website.</p>
 </section>
@@ -66,6 +76,20 @@
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
+$('contactForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  if($('contactSend').disabled)return;
+  const status=$('contactStatus');
+  $('contactSend').disabled=true;status.textContent='Sending your request…';
+  try{
+    const r=await fetch('/api/contact',{method:'POST',headers:{'Content-Type':'application/json','x-site-code':$('contactCode').value.trim()},body:JSON.stringify({name:$('contactName').value,email:$('contactEmail').value,message:$('contactMessage').value,consent:$('contactConsent').checked})});
+    const data=await r.json().catch(()=>({}));
+    if(!r.ok||!data.ok)throw Error(data.error||'Unable to send your request. Please try again.');
+    $('contactForm').reset();status.textContent='Your request has been accepted for delivery. The site creator can contact you using the address you provided.';
+  }catch(e){status.textContent=e.message||'Unable to send your request.';}
+  finally{$('contactSend').disabled=false;}
+});
+
 let messages=[],code='',busy=false,screen='welcome';
 const storageKey='spoonful-interview-v1';
 const savedFields=['answer','email','closing','signName','signDetails','revision'];
