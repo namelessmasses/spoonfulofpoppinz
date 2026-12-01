@@ -9,15 +9,15 @@ Participants talk with an AI interviewer, review an evidence-based draft, edit i
 - **Production site:** https://www.spoonfulofpoppinz.com
 - **Hosting and functions:** Vercel Hobby, connected to this GitHub repository.
 - **Source:** `namelessmasses/spoonfulofpoppinz`, production branch `main`.
-- **Build:** Static HTML/CSS/JavaScript plus native Vercel Node.js functions. There is no package.json or build step; see `vercel.json`.
+- **Build:** Static HTML/CSS/JavaScript plus native Vercel Node.js functions. The AWS SES and Vercel OIDC SDK dependencies are declared in `package.json`; there is no application build step. See `vercel.json`.
 - **AI:** OpenAI Responses API, called directly from `api/interview.mjs`. The current Vercel model settings are `gpt-6.2-sol` for both interview and synthesis.
 - **Invitation registry and quotas:** Upstash Redis via the Vercel integration.
-- **Email:** The public offline-discussion form is implemented, but its current backend still calls Resend. The SES/OIDC migration is in progress; email delivery is not considered live until the SES backend is deployed and an end-to-end delivery test succeeds.
+- **Email:** The offline-discussion backend now uses Amazon SES via Vercel OIDC. Production deployment and end-to-end delivery verification are required.
 - **Hosting decision:** Keep the application on Vercel for now. CloudFront/S3/Lambda was considered but is not the current deployment plan. The existing CloudFront distribution in the AWS account is for a separate API Gateway URL-shortener and must not be repurposed for this application.
 
 ## Deploy and configure Vercel
 
-Vercel automatically deploys pushes to the connected production branch. The project is configured as a static Node project with no install or build command and the repository root as the output directory. The interview function has a 60-second Vercel maximum duration; its upstream OpenAI request timeout is 55 seconds.
+Vercel automatically deploys pushes to the connected production branch. The project is configured as a static Node project with npm dependency installation, no application build command and the repository root as the output directory. The interview function has a 60-second Vercel maximum duration; its upstream OpenAI request timeout is 55 seconds.
 
 Set server-side environment variables in the Vercel project. Never expose secrets in browser code or `NEXT_PUBLIC_*` variables.
 
@@ -104,9 +104,9 @@ The homepage has a public optional **Request an offline discussion** form. It do
 
 The form uses separate Redis spam controls: up to three requests per pseudonymous network fingerprint per UTC hour and twenty requests per UTC day. The fingerprint is keyed and rotating; raw network addresses, contact messages, names and email addresses are not stored in Redis. The email provider and receiving mailbox will retain the submitted contact details according to their policies.
 
-**Current implementation status:** `api/contact.mjs` still uses Resend and expects `RESEND_API_KEY`, `CONTACT_TO_EMAIL` and `CONTACT_FROM_EMAIL`. Resend has not been configured, so contact delivery is currently unavailable. Do not add Resend credentials: the selected replacement is Amazon SES through Vercel OIDC. The SES backend code and end-to-end test are still pending.
+**Current implementation status:** `api/contact.mjs` uses the SES v2 SDK with temporary credentials from the Vercel OIDC provider. It requires `AWS_ROLE_ARN`, `AWS_REGION`, `CONTACT_FROM_EMAIL`, `CONTACT_TO_EMAIL` and the existing Redis credentials. The endpoint only sends in production. No permanent AWS access keys or Resend credentials are needed. The sender and recipient are fixed by configuration and restricted by IAM. End-to-end delivery testing is pending.
 
-## AWS SES through Vercel OIDC (in progress)
+## AWS SES through Vercel OIDC
 
 The chosen approach is to keep hosting and application functions on Vercel and use the existing SES account for private contact email. No CloudFront migration is planned.
 
@@ -121,15 +121,15 @@ AWS inspection confirmed:
 
 CloudFormation template: [`infrastructure/cloudformation/spoonfulofpoppinz-vercel-ses.yaml`](infrastructure/cloudformation/spoonfulofpoppinz-vercel-ses.yaml).
 
-Planned stack: `spoonfulofpoppinz-vercel-ses` in `us-west-2`. It creates the team-specific Vercel OIDC provider and a production-only IAM role named `spoonfulofpoppinz-vercel-ses-production`. The role is restricted to the `spoonfulofpoppinz` production deployment, the verified `spoonfulofpoppinz.com` SES identity, the configured sender and the operator's recipient address. The template has passed CloudFormation template validation but **has not yet been deployed**.
+Deployed stack: `spoonfulofpoppinz-vercel-ses` in `us-west-2`. It creates the team-specific Vercel OIDC provider and a production-only IAM role named `spoonfulofpoppinz-vercel-ses-production`. The role is restricted to the `spoonfulofpoppinz` production deployment, the verified `spoonfulofpoppinz.com` SES identity, the configured sender and the operator's recipient address. The stack has reached `CREATE_COMPLETE`; the deployed IAM trust and SES permission policies were inspected.
 
 The stack parameters are:
 - `ContactFromAddress`: defaults to `contact-request@spoonfulofpoppinz.com`.
 - `ContactRecipientEmail`: operator's private receiving address; marked `NoEcho` in CloudFormation.
 
-Deploy with the `CAPABILITY_NAMED_IAM` capability. After stack creation, use its `VercelSesRoleArn` output and configure the production Vercel variables `AWS_ROLE_ARN`, `AWS_REGION=us-west-2`, `CONTACT_FROM_EMAIL` and `CONTACT_TO_EMAIL`. The application must first be updated to obtain temporary credentials through Vercel OIDC and call SES; these variables alone will not enable delivery. See [the CloudFormation deployment guide](infrastructure/cloudformation/README.md).
+Deploy with the `CAPABILITY_NAMED_IAM` capability. After stack creation, use its `VercelSesRoleArn` output and configure the production Vercel variables `AWS_ROLE_ARN`, `AWS_REGION=us-west-2`, `CONTACT_FROM_EMAIL` and `CONTACT_TO_EMAIL`. The four variables have been configured in production and the application has been updated to obtain temporary credentials through Vercel OIDC and call SES. See [the CloudFormation deployment guide](infrastructure/cloudformation/README.md).
 
-Do not create long-lived AWS access keys for this integration. Do not deploy the stack or switch the contact backend until the recipient address, sender and IAM trust policy have been reviewed.
+Do not create long-lived AWS access keys for this integration. The deployed stack and sender/recipient restrictions have been reviewed; verify email delivery before launch.
 
 ## Verification status
 
@@ -146,7 +146,7 @@ Tested manually against the production site:
 - Sticky session reminder visible during interview scrolling.
 
 Still to verify:
-- Offline discussion email delivery (currently unavailable pending SES migration).
+- Offline discussion email delivery through SES/OIDC.
 - Hard campaign/invitation quota exhaustion.
 - Mobile usability and final visual review.
 - Final removal of the legacy `SITE_CODE` fallback and obsolete Vercel deployments.
@@ -158,7 +158,7 @@ Still to verify:
 - `admin.html`: invitation administration UI.
 - `api/interview.mjs`: OpenAI Responses API orchestration and interview/editorial prompts.
 - `api/invitations.mjs`: administrator actions and invitation redemption endpoint.
-- `api/contact.mjs`: offline discussion email endpoint (currently Resend; SES migration pending).
+- `api/contact.mjs`: offline discussion email endpoint (SES v2 via Vercel OIDC).
 - `lib/invitations.mjs`: Redis registry, invitation validation, quotas and authentication throttles.
 - `infrastructure/cloudformation/`: AWS infrastructure templates and deployment instructions.
 - `vercel.json`: Vercel routing/build configuration and function timeout.
