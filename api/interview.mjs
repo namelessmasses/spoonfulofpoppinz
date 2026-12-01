@@ -41,7 +41,11 @@ export default {
         payload.reasoning={effort};
       }
       const upstream=await fetch('https://api.openai.com/v1/responses',{method:'POST',headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},body:JSON.stringify(payload),signal:AbortSignal.timeout(55000)});
-      if(!upstream.ok) return response(502,{error:'AI request failed. Try again or contact the organizer.'});
+      if(!upstream.ok){
+        const failure=await upstream.json().catch(()=>null);
+        if(upstream.status===429&&['project_spend_limit_exceeded','organization_spend_limit_exceeded','credit_balance_exhausted','organization_usage_limit_exceeded'].includes(failure?.error?.code))return response(429,{error:'The AI service has reached its spending or usage limit. Your existing work is safe in this tab. Please contact your inviter.'});
+        return response(upstream.status===429?429:502,{error:'AI request failed. Try again or contact the organizer.'});
+      }
       const data=await upstream.json();
       const output=(data.output||[]).flatMap(item=>item.type==='message'?(item.content||[]):[]).filter(c=>c.type==='output_text').map(c=>c.text).join('\n').trim();
       if(!output||data.status!=='completed') return response(502,{error:'AI response was incomplete. Please retry.'});
