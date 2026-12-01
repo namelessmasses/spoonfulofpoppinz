@@ -6,7 +6,7 @@ Description: >-
 Parameters:
   ContactFromAddress:
     Type: String
-    Default: notifications@spoonfulofpoppinz.com
+    Default: contact-request@spoonfulofpoppinz.com
     Description: Sender address under the verified spoonfulofpoppinz.com SES identity.
     AllowedPattern: '^[^\s@]+@spoonfulofpoppinz\.com$'
     ConstraintDescription: Must be an email address at spoonfulofpoppinz.com.
