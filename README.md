@@ -22,3 +22,16 @@ The app stores interview content only in the active browser page and does not ha
 Static HTML/CSS/JS + Vercel Node.js function using OpenAI Responses API. Separate interview, evidence analysis, letter composition and factual review calls. The participant must review, edit and send their own email. Text-first to minimize deployment complexity. Future voice features can reuse the transcript interface.
 
 Model availability and real API calls require a configured project key. Deployment and end-to-end verification are required before public launch.
+
+## Reasoning effort configuration
+
+The default interview reasoning effort is `medium`; analysis, composition and verification default to `high`. Optional server-side configuration variables (not secrets):
+
+| Variable | Default |
+| --- | --- |
+| `INTERVIEW_REASONING_EFFORT` | `medium` |
+| `ANALYSIS_REASONING_EFFORT` | `high` |
+| `COMPOSITION_REASONING_EFFORT` | `high` |
+| `VERIFICATION_REASONING_EFFORT` | `high` |
+
+Accepted overrides: `low`, `medium`, `high`, `xhigh`, `max` (subject to selected model support). Invalid values fall back to the stage default. Redeploy after changing variables. Higher reasoning can increase latency and billed tokens; evaluate with representative interviews. The current per-request upstream timeout remains 55 seconds.
