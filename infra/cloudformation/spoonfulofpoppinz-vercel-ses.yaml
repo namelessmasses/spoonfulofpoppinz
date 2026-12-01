@@ -65,7 +65,9 @@ Resources:
                 Condition:
                   StringEquals:
                     ses:FromAddress: !Ref ContactFromAddress
-                    ses:Recipients: !Ref ContactRecipientEmail
+                  ForAllValues:StringEquals:
+                    ses:Recipients:
+                      - !Ref ContactRecipientEmail
       Tags:
         - Key: Name
           Value: spoonfulofpoppinz-vercel-ses-production
