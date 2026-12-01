@@ -32,8 +32,14 @@ export default {
         return response(400,{error:'Invalid or overly long interview.'});
       const model=mode==='interview'?(process.env.INTERVIEW_MODEL||'gpt-6.2-astra'):(process.env.SYNTHESIS_MODEL||'gpt-6.2-astra');
       const input=mode==='interview'?messages:[{role:'user',content:JSON.stringify({transcript:messages,evidence_brief:brief,proposed_draft:draft,participant_revision_request:revision})}];
-      const payload={model,instructions:guidance+'\n'+tasks[mode],input,store:false,max_output_tokens:mode==='interview'?1800:6000};
-      if(/^gpt-(5|6)/.test(model)) payload.reasoning={effort:mode==='interview'?'low':'medium'};
+      const payload={model,instructions:guidance+'\n'+tasks[mode],input,store:false,max_output_tokens:mode==='interview'?4000:12000};
+      if(/^gpt-(5|6)/.test(model)) {
+        const setting={interview:'INTERVIEW_REASONING_EFFORT',analyze:'ANALYSIS_REASONING_EFFORT',draft:'COMPOSITION_REASONING_EFFORT',verify:'VERIFICATION_REASONING_EFFORT'}[mode];
+        const fallback=mode==='interview'?'medium':'high';
+        const configured=(process.env[setting]||fallback).trim().toLowerCase();
+        const effort=['low','medium','high','xhigh','max'].includes(configured)?configured:fallback;
+        payload.reasoning={effort};
+      }
       const upstream=await fetch('https://api.openai.com/v1/responses',{method:'POST',headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},body:JSON.stringify(payload),signal:AbortSignal.timeout(55000)});
       if(!upstream.ok) return response(502,{error:'AI request failed. Try again or contact the organizer.'});
       const data=await upstream.json();
