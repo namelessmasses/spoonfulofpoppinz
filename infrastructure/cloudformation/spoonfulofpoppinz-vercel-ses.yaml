@@ -6,10 +6,10 @@ Description: >-
 Parameters:
   ContactFromAddress:
     Type: String
-    Default: notifications@ngarimu.com
-    Description: Sender address under the verified ngarimu.com SES identity.
+    Default: notifications@spoonfulofpoppinz.com
+    Description: Sender address under the verified spoonfulofpoppinz.com SES identity.
     AllowedPattern: '^[^\s@]+@ngarimu\.com$'
-    ConstraintDescription: Must be an email address at ngarimu.com.
+    ConstraintDescription: Must be an email address at spoonfulofpoppinz.com.
   ContactRecipientEmail:
     Type: String
     NoEcho: true
@@ -61,7 +61,7 @@ Resources:
                 Action:
                   - ses:SendEmail
                 Resource:
-                  - !Sub arn:${AWS::Partition}:ses:us-west-2:${AWS::AccountId}:identity/ngarimu.com
+                  - !Sub arn:${AWS::Partition}:ses:us-west-2:${AWS::AccountId}:identity/spoonfulofpoppinz.com
                 Condition:
                   StringEquals:
                     ses:FromAddress: !Ref ContactFromAddress
@@ -87,7 +87,7 @@ Outputs:
     Value: !GetAtt VercelOidcProvider.Arn
   SesIdentityArn:
     Description: Existing verified SES identity used by the role.
-    Value: !Sub arn:${AWS::Partition}:ses:us-west-2:${AWS::AccountId}:identity/ngarimu.com
+    Value: !Sub arn:${AWS::Partition}:ses:us-west-2:${AWS::AccountId}:identity/spoonfulofpoppinz.com
   SesRegion:
     Description: Region containing the verified SES identity.
     Value: us-west-2
