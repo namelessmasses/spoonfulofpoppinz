@@ -1,4 +1,4 @@
-import {authorize,registry,issueCodes,hash,matches,reply,enabled,caps,reserveAuth} from '../lib/invitations.mjs';
+import {authorize,registry,issueCodes,hash,matches,reply,caps,reserveAuth} from '../lib/invitations.mjs';
 export default {async fetch(request){
  if(request.method!=='POST')return reply(405,{error:'POST required.'});
  try{
@@ -19,7 +19,7 @@ export default {async fetch(request){
   await reservation.refund();
   if(body.action==='list'){
    const r=await registry('list');
-   return reply(200,{...r,items:Array.isArray(r.items)?r.items:[],enabled:enabled(),caps:caps()});
+   return reply(200,{...r,items:Array.isArray(r.items)?r.items:[],caps:caps()});
   }
   if(body.action==='issue'){
    const {count,days}=body;
