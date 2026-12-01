@@ -79,7 +79,7 @@
 <div class="actions"><button id="revise">Revise letter</button><button class="secondary" id="continue">Continue interview</button></div>
 <div id="reviewStatus" class="status" role="status"></div>
 </section>
-<footer class="muted">Independent community initiative · No automatic submission<br><button id="reset" class="secondary">Clear interview and start over</button></footer>
+<footer class="muted">Independent community initiative · No automatic submission<br><button id="reset" class="secondary" hidden>Clear interview and start over</button></footer>
 </main>
 <script>
 'use strict';
@@ -113,7 +113,7 @@ $('unlock').onclick=async()=>{const entered=$('resumeCode').value.trim();if(!ent
 for(const id of savedFields)$(id).addEventListener('input',save);
 const opening="Tell me a little about how you first met Nathan and what your relationship with him has been like over the years.";
 function status(id,t){$(id).textContent=t}
-function show(id){screen=id;$('sessionReminder').hidden=id==='welcome';document.body.classList.toggle('session-active',id!=='welcome');for(const s of ['welcome','interview','review'])$(s).hidden=s!==id;$('resumeAuth').hidden=id==='welcome'||!!code;window.scrollTo(0,0);save()}
+function show(id){screen=id;$('reset').hidden=id==='welcome';$('sessionReminder').hidden=id==='welcome';document.body.classList.toggle('session-active',id!=='welcome');for(const s of ['welcome','interview','review'])$(s).hidden=s!==id;$('resumeAuth').hidden=id==='welcome'||!!code;window.scrollTo(0,0);save()}
 function lock(v){busy=v;for(const id of ['send','skip','generate','revise','continue','reset'])$(id).disabled=v;approval()}
 function signature(){return [$('closing').value.trim(),$('signName').value.trim(),$('signDetails').value.trim()].filter(Boolean).join('\n')}
 function signedLetter(){return $('email').value.trim()+'\n\n'+signature()}
