@@ -12,7 +12,7 @@ Participants talk with an AI interviewer, review an evidence-based draft, edit i
 - **Build:** Static HTML/CSS/JavaScript plus native Vercel Node.js functions. The AWS SES and Vercel OIDC SDK dependencies are declared in `package.json`; there is no application build step. See `vercel.json`.
 - **AI:** OpenAI Responses API, called directly from `api/interview.mjs`. The current Vercel model settings are `gpt-6.2-sol` for both interview and synthesis.
 - **Invitation registry and quotas:** Upstash Redis via the Vercel integration.
-- **Email:** The offline-discussion backend now uses Amazon SES via Vercel OIDC. The production deployment is READY; end-to-end email delivery verification is pending.
+- **Email:** The offline-discussion backend now uses Amazon SES via Vercel OIDC. Production end-to-end delivery has been verified: a submitted contact request arrived at the configured recipient inbox.
 - **Hosting decision:** Keep the application on Vercel for now. CloudFront/S3/Lambda was considered but is not the current deployment plan. The existing CloudFront distribution in the AWS account is for a separate API Gateway URL-shortener and must not be repurposed for this application.
 
 ## Deploy and configure Vercel
@@ -104,7 +104,7 @@ The homepage has a public optional **Request an offline discussion** form. It do
 
 The form uses separate Redis spam controls: up to three requests per pseudonymous network fingerprint per UTC hour and twenty requests per UTC day. The fingerprint is keyed and rotating; raw network addresses, contact messages, names and email addresses are not stored in Redis. The email provider and receiving mailbox will retain the submitted contact details according to their policies.
 
-**Current implementation status:** `api/contact.mjs` uses the SES v2 SDK with temporary credentials from the Vercel OIDC provider. It requires `AWS_ROLE_ARN`, `AWS_REGION`, `CONTACT_FROM_EMAIL`, `CONTACT_TO_EMAIL` and the existing Redis credentials. The endpoint only sends in production. No permanent AWS access keys or Resend credentials are needed. The sender and recipient are fixed by configuration and restricted by IAM. End-to-end delivery testing is pending.
+**Current implementation status:** `api/contact.mjs` uses the SES v2 SDK with temporary credentials from the Vercel OIDC provider. It requires `AWS_ROLE_ARN`, `AWS_REGION`, `CONTACT_FROM_EMAIL`, `CONTACT_TO_EMAIL` and the existing Redis credentials. The endpoint only sends in production. No permanent AWS access keys or Resend credentials are needed. The sender and recipient are fixed by configuration and restricted by IAM. End-to-end delivery was verified on December 1, 2026: the contact form submission was accepted by SES and received at the configured inbox.
 
 ## AWS SES through Vercel OIDC
 
@@ -127,7 +127,7 @@ The stack parameters are:
 - `ContactFromAddress`: defaults to `contact-request@spoonfulofpoppinz.com`.
 - `ContactRecipientEmail`: operator's private receiving address; marked `NoEcho` in CloudFormation.
 
-Deploy with the `CAPABILITY_NAMED_IAM` capability. After stack creation, use its `VercelSesRoleArn` output and configure the production Vercel variables `AWS_ROLE_ARN`, `AWS_REGION=us-west-2`, `CONTACT_FROM_EMAIL` and `CONTACT_TO_EMAIL`. The four variables have been configured in production. The production deployment containing the SES/OIDC implementation is READY. End-to-end OIDC exchange and email delivery still need a real form submission test. See [the CloudFormation deployment guide](infrastructure/cloudformation/README.md).
+Deploy with the `CAPABILITY_NAMED_IAM` capability. After stack creation, use its `VercelSesRoleArn` output and configure the production Vercel variables `AWS_ROLE_ARN`, `AWS_REGION=us-west-2`, `CONTACT_FROM_EMAIL` and `CONTACT_TO_EMAIL`. The four variables have been configured in production. The production deployment containing the SES/OIDC implementation is READY. A real form submission confirmed the OIDC credential exchange, SES acceptance and receipt at the configured inbox. See [the CloudFormation deployment guide](infrastructure/cloudformation/README.md).
 
 Do not create long-lived AWS access keys for this integration. The deployed stack and sender/recipient restrictions have been reviewed; verify email delivery before launch.
 
@@ -146,7 +146,7 @@ Tested manually against the production site:
 - Sticky session reminder visible during interview scrolling.
 
 Still to verify:
-- Offline discussion email delivery through SES/OIDC.
+- [x] Offline discussion email delivery through SES/OIDC (accepted by SES and received at the configured inbox).
 - Hard campaign/invitation quota exhaustion.
 - Mobile usability and final visual review.
 - Final removal of the legacy `SITE_CODE` fallback and obsolete Vercel deployments.
