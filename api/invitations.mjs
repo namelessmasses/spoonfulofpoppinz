@@ -19,7 +19,7 @@ export default {async fetch(request){
    const {count,days}=body;
    if(!Number.isInteger(count)||count<1||count>25||!Number.isInteger(days)||days<1||days>30)return reply(400,{error:'Issue 1–25 codes valid for 1–30 days.'});
    const codes=issueCodes(count),r=await registry('issue',{ids:codes.map(hash),days});
-   return reply(r.ok?200:409,r.ok?{ok:true,codes}:r);
+   return reply(r.ok?200:409,r.ok?{ok:true,codes,fingerprints:codes.map(c=>hash(c).slice(0,12))}:r);
   }
   if(body.action==='pause'&&typeof body.paused==='boolean'){
    const r=await registry('pause',{paused:body.paused});return reply(200,r);
