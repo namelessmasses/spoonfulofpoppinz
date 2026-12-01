@@ -17,6 +17,7 @@ This stack grants the production Vercel deployment permission to send the site's
 | Daily quota at inspection | 50,000 |
 | Maximum send rate at inspection | 14 messages/second |
 | Proposed sender | `contact-request@spoonfulofpoppinz.com` |
+| Identity configuration set | `ses-config-set-basic-default` |
 
 The existing verified domain identity is sufficient for the proposed sender. SES reports DKIM signing as enabled and successful, and the custom MAIL FROM domain mail.spoonfulofpoppinz.com is successful. No new SES domain identity or DKIM setup is required.
 
@@ -46,6 +47,7 @@ The IAM trust policy in the template matches the exact production subject. Previ
    | --- | --- |
    | `ContactFromAddress` | Keep the default `contact-request@spoonfulofpoppinz.com`, unless a different sender under the verified `spoonfulofpoppinz.com` identity is intended. |
    | `ContactRecipientEmail` | The operator's private receiving address. Enter it directly in the AWS console; do not commit it to Git or paste it into chat. |
+   | `ConfigurationSetName` | Keep the default `ses-config-set-basic-default`; it is already associated with the verified sender identity. |
 
    `ContactRecipientEmail` is marked `NoEcho`, but it is still a CloudFormation stack parameter. Limit access to stack details and IAM permissions to trusted administrators.
 6. On Configure stack options, keep the project tags and other defaults unless there is a specific account policy to apply.
@@ -65,7 +67,7 @@ The IAM trust policy in the template matches the exact production subject. Previ
 
 Resources are tagged with `Project=spoonfulofpoppinz` and `ManagedBy=CloudFormation`.
 
-The role trust is limited to the production Vercel project. Its SES permission is limited to `ses:SendEmail`, the `spoonfulofpoppinz.com` identity, the configured From address, and the configured recipient address. It does not grant general SES administration or access to other AWS services.
+The role trust is limited to the production Vercel project. SES automatically associates the verified `spoonfulofpoppinz.com` identity with `ses-config-set-basic-default`; SES v2 authorizes both the sending identity and this configuration-set resource. The role's `ses:SendEmail` permission therefore names only those two resources and is constrained to the configured From address and recipient address. It does not grant access to other identities, configuration sets, SES administration, or other AWS services.
 
 ## Vercel production configuration
 
