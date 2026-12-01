@@ -12,8 +12,12 @@ redis.call('EXPIRE',KEYS[2],172800)
 return 1
 `;
 async function reserveContact(request,secret){
- const url=process.env.UPSTASH_REDIS_REST_URL||process.env.KV_REST_API_URL;
- const token=process.env.UPSTASH_REDIS_REST_TOKEN||process.env.KV_REST_API_TOKEN;
+ const pairs=[
+  [process.env.INVITATIONS_KV_REST_API_URL,process.env.INVITATIONS_KV_REST_API_TOKEN],
+  [process.env.UPSTASH_REDIS_REST_URL,process.env.UPSTASH_REDIS_REST_TOKEN],
+  [process.env.KV_REST_API_URL,process.env.KV_REST_API_TOKEN]
+ ];
+ const [url,token]=pairs.find(([u,t])=>u&&t)||[];
  if(!url||!token)throw Error('Contact limiter unavailable');
  const now=Date.now(),hour=Math.floor(now/3600000),day=Math.floor(now/86400000);
  const ip=(request.headers.get('x-vercel-forwarded-for')||'unknown').split(',')[0].trim();
