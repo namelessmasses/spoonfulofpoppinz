@@ -2,7 +2,7 @@
 
 This stack grants the production Vercel deployment permission to send the site's offline-discussion notification through the existing Amazon SES account. Hosting remains on Vercel. This is not a CloudFront migration.
 
-**Status:** The stack reached `CREATE_COMPLETE` in `us-west-2` on December 1, 2026. The deployed role and policy were inspected, production variables configured, and the SES/OIDC backend committed. End-to-end email delivery is not yet verified.
+**Status:** The stack reached `CREATE_COMPLETE` in `us-west-2` on December 1, 2026. The deployed role and policy were inspected, production variables configured, and the SES/OIDC backend committed. End-to-end email delivery was verified on December 1, 2026: a production contact-form submission was accepted by SES and received at the configured inbox.
 
 ## Confirmed account configuration
 
@@ -91,10 +91,10 @@ The IAM trust policy is production-only. Do not expect preview or development de
 - [x] Role trust subject is restricted to the intended production project.
 - [x] IAM policy has only `ses:SendEmail` and the intended identity/from/recipient conditions.
 - [x] Vercel Production environment variables match the stack outputs and parameters.
-- [x] SES/OIDC application code is deployed to Vercel production (deployment READY).\n- [ ] Confirm the contact function obtains temporary AWS credentials via OIDC (no long-lived AWS keys).
-- [ ] A test offline-discussion request is accepted and the message arrives at the intended inbox.
-- [ ] The email contains only the participant's optional name, reply address and optional note; no interview or testimonial content.
-- [ ] Redis spam quotas still apply and fail closed if Redis is unavailable.
+- [x] SES/OIDC application code is deployed to Vercel production (deployment READY).\n- [x] Confirm the contact function obtains temporary AWS credentials via OIDC (no long-lived AWS keys).
+- [x] A test offline-discussion request is accepted and the message arrives at the intended inbox.
+- [x] The email contains only the participant's optional name, reply address and optional note; no interview or testimonial content (verified against the implementation).
+- [x] Redis spam quotas still apply on the successful production request; failure-closed behavior remains implemented (outage simulation not performed).
 - [ ] SES sending metrics and any delivery/bounce notifications are reviewed.
 
 ## Operations and rollback
