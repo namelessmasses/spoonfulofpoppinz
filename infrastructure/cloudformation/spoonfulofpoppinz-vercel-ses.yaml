@@ -8,7 +8,7 @@ Parameters:
     Type: String
     Default: notifications@spoonfulofpoppinz.com
     Description: Sender address under the verified spoonfulofpoppinz.com SES identity.
-    AllowedPattern: '^[^\s@]+@ngarimu\.com$'
+    AllowedPattern: '^[^\s@]+@spoonfulofpoppinz\.com$'
     ConstraintDescription: Must be an email address at spoonfulofpoppinz.com.
   ContactRecipientEmail:
     Type: String
