@@ -14,20 +14,20 @@ export default {
   async fetch(request) {
     if(request.method!=='POST') return response(405,{error:'POST required.'});
     const key=process.env.OPENAI_API_KEY;
-    if(!key) return response(503,{error:'The site is not configured yet.'});
+    if(!key) return response(503,{error:'The AI interview service is not available right now. Please keep your interview tab open and contact your inviter.'});
     const now=Date.now(),ip=request.headers.get('x-vercel-forwarded-for')?.split(',')[0]||'unknown';
     for(const [k,v] of recent) if(now-v.start>=60000) recent.delete(k);
     const rate=recent.get(ip)||{start:now,count:0};
-    if(rate.count>=20) return response(429,{error:'Too many requests. Try again in a minute.'});
+    if(rate.count>=20) return response(429,{error:'Too many requests have been made in a short time. Wait about a minute before trying again in this tab.'});
     rate.count++;recent.set(ip,rate);
     try {
       const raw=await request.text();
-      if(raw.length>150000) return response(413,{error:'Interview exceeds the session size limit.'});
+      if(raw.length>150000) return response(413,{error:'The interview and draft are too large for a single AI request. Keep this tab open, copy any existing draft, and try shortening your current answer or revision. Contact your inviter if the problem continues.'});
       const {mode,messages,brief='',draft='',revision=''}=JSON.parse(raw);
       if(!Object.hasOwn(tasks,mode)||!Array.isArray(messages)||messages.length>100||messages.length<1||
         messages.some(m=>!['user','assistant'].includes(m?.role)||typeof m.content!=='string'||m.content.length>12000)||
         [brief,draft,revision].some(s=>typeof s!=='string'||s.length>18000))
-        return response(400,{error:'Invalid or overly long interview.'});
+        return response(400,{error:'The AI could not accept the interview in its current form. Try shortening your current answer or revision. If the interview is already very long, copy any existing draft and contact your inviter.'});
       const auth=await authorize(request,'consume',mode);
       if(!auth.ok)return response(auth.status||401,{error:auth.error});
       const model=mode==='interview'?(process.env.INTERVIEW_MODEL||'gpt-6.2-astra'):(process.env.SYNTHESIS_MODEL||'gpt-6.2-astra');
@@ -43,13 +43,13 @@ export default {
       const upstream=await fetch('https://api.openai.com/v1/responses',{method:'POST',headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},body:JSON.stringify(payload),signal:AbortSignal.timeout(55000)});
       if(!upstream.ok){
         const failure=await upstream.json().catch(()=>null);
-        if(upstream.status===429&&['project_spend_limit_exceeded','organization_spend_limit_exceeded','credit_balance_exhausted','organization_usage_limit_exceeded'].includes(failure?.error?.code))return response(429,{error:'The AI service has reached its spending or usage limit. Your existing work is safe in this tab. Please contact your inviter.'});
-        return response(upstream.status===429?429:502,{error:'AI request failed. Try again or contact the organizer.'});
+        if(upstream.status===429&&['project_spend_limit_exceeded','organization_spend_limit_exceeded','credit_balance_exhausted','organization_usage_limit_exceeded'].includes(failure?.error?.code))return response(429,{error:'The AI service has reached its spending or usage allowance. Keep this tab open, copy any existing draft, and contact your inviter before requesting more AI assistance.'});
+        return response(upstream.status===429?429:502,{error:upstream.status===429?'The AI service is temporarily busy. Wait a little before trying again in this tab.':'The AI service could not complete the request. Keep this tab open and try again later. Contact your inviter if the problem continues.'});
       }
       const data=await upstream.json();
       const output=(data.output||[]).flatMap(item=>item.type==='message'?(item.content||[]):[]).filter(c=>c.type==='output_text').map(c=>c.text).join('\n').trim();
-      if(!output||data.status!=='completed') return response(502,{error:'AI response was incomplete. Please retry.'});
+      if(!output||data.status!=='completed') return response(502,{error:'The AI did not return a complete response, so the result was not applied. Keep this tab open and try again. If the problem continues, contact your inviter.'});
       return response(200,{text:output});
-    } catch { return response(400,{error:'Unable to complete this request. Check the connection and retry.'}); }
+    } catch { return response(400,{error:'The interview service could not complete this request. Check your internet connection and try again in this tab. If the problem continues, contact your inviter.'}); }
   }
 };

@@ -55,15 +55,15 @@ export default {
     if(!roleArn||!region||!to||!from||rateSecret.length<32)return reply(503,{error:'Private contact requests are not available yet. Please ask your inviter to put you in touch.'});
     try {
       const raw=await request.text();
-      if(raw.length>16000)return reply(413,{error:'Request is too long.'});
+      if(raw.length>16000)return reply(413,{error:'The private contact request is too large. Shorten your optional note and try again.'});
       const body=JSON.parse(raw);
-      if(!body||typeof body!=='object'||body.consent!==true||typeof body.email!=='string'||typeof body.name!=='string'||typeof body.message!=='string')return reply(400,{error:'Enter your contact details and confirm consent.'});
+      if(!body||typeof body!=='object'||body.consent!==true||typeof body.email!=='string'||typeof body.name!=='string'||typeof body.message!=='string')return reply(400,{error:'Enter an email address where the site creator can reply and confirm that you agree to share your contact details.'});
       const email=body.email.trim(),name=body.name.trim(),message=body.message.trim();
-      if(email.length>254||!/^[A-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i.test(email)||name.length>120||message.length>1500)return reply(400,{error:'Check your email address and message length.'});
+      if(email.length>254||!/^[A-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i.test(email)||name.length>120||message.length>1500)return reply(400,{error:'Check that your email address is valid, your name is no longer than 120 characters, and your optional note is no longer than 1,500 characters.'});
       if(body.website)return reply(400,{error:'Unable to complete the request.'});
       let allowed;
       try{allowed=await reserveContact(request,rateSecret)}catch{return reply(503,{error:'Private contact requests are temporarily unavailable. Please ask your inviter to put you in touch.'})}
-      if(!allowed)return reply(429,{error:'Private contact request limit reached. Please try again later or ask your inviter to put you in touch.'});
+      if(!allowed)return reply(429,{error:'Too many private contact requests have been made recently. Wait before sending another request, or ask your inviter to put you in touch.'});
       let client,stage='aws-oidc-credentials';
       try{
         const credentialsProvider=awsCredentialsProvider({roleArn});
@@ -80,9 +80,9 @@ export default {
             Body:{Text:{Data:'A participant requested an offline discussion.\n\nName: '+(name||'Not provided')+'\nContact email: '+email+'\n\nOptional note:\n'+(message||'No note provided')+'\n\nNo interview or testimonial data was attached.',Charset:'UTF-8'}}
           }}
         }),{abortSignal:AbortSignal.timeout(15000)});
-      }catch(error){logDeliveryFailure(stage,error);return reply(502,{error:'Unable to send the request. Please try again later or contact your inviter.'})}
+      }catch(error){logDeliveryFailure(stage,error);return reply(502,{error:'We could not confirm delivery of your private contact request. Your form has not been cleared. Try again later or ask your inviter to put you in touch.'})}
       finally{client?.destroy()}
       return reply(200,{ok:true});
-    }catch{return reply(400,{error:'Unable to complete the request. Please try again.'})}
+    }catch{return reply(400,{error:'We could not process your private contact request. Check the details in the form and try again, or ask your inviter to put you in touch.'})}
   }
 };

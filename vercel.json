@@ -11,5 +11,10 @@
       "maxDuration": 30
     }
   },
-  "installCommand": "npm install --ignore-scripts --no-audit --no-fund"
+  "installCommand": "npm install --ignore-scripts --no-audit --no-fund",
+  "git": {
+    "deploymentEnabled": {
+      "review-*": false
+    }
+  }
 }
